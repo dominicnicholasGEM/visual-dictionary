@@ -2,10 +2,12 @@
 
 A searchable visual dictionary that helps researchers recognise energy infrastructure and other common features in satellite imagery.
 
-- **80 infrastructure types** in 10 categories. They cover every kind of site in Global Energy Monitor's asset trackers (coal, oil and gas, LNG, power, heavy industry and more), plus related features such as railways, jetties and ships.
+> **About this copy.** This repository is a copy of [amaliallgem/visual-dictionary](https://github.com/amaliallgem/visual-dictionary), extended to show how **components inside a facility** can sit alongside whole facilities. It adds 14 coal mine component types (ventilation shafts, gas drainage wells, flares and more) and 135 examples from Global Energy Monitor's coal mine boundaries and methane sources research (version 1.0.1). See [What this copy adds](#what-this-copy-adds).
+
+- **94 infrastructure types** in 11 categories. They cover every kind of site in Global Energy Monitor's asset trackers (coal, oil and gas, LNG, power, heavy industry and more), plus related features such as railways, jetties and ships.
 - Each type is a **dictionary entry**: a definition, other names, a "how to recognise it" list, and links to the GEM trackers that cover it.
 - Each **example** is a real location shown on **live Esri World Imagery** (Leaflet). **No imagery is stored or redistributed.**
-- **90 examples across 34 types**, mostly drawn from GEM tracker data. Only operating sites whose location GEM records as *exact* were used, where the tracker records accuracy. Every one was checked on the imagery.
+- **227 examples across 48 types**, mostly drawn from GEM tracker data and GEM research. Only operating sites whose location GEM records as *exact* were used, where the tracker records accuracy. Every one was checked on the imagery.
 - A built-in **Add an example** page lets anyone propose new examples, with no coding needed.
 - The app is a free, open-source **static website**, with no server or database. It's hosted on GitHub Pages.
 
@@ -20,6 +22,16 @@ A searchable visual dictionary that helps researchers recognise energy infrastru
 | **Type page** | The dictionary entry, with a large interactive map of its cover example and every example below it. |
 | **Example page** | A full interactive map with scale bar, reset button and optional place labels; details; links to the GEM.wiki page, Google Maps, Google Earth and OpenStreetMap. |
 | **+ Add** | Frame a site on the map, fill in a short form and submit it (see below). |
+
+## What this copy adds
+
+- **Component types.** `data/taxonomy.csv` has a new `parent_type` column. A type with a parent is a component found inside that kind of facility. Component pages link to their parent, and a facility page lists its components. Open the *Underground coal mine* entry to see this.
+- **Coal mine components.** A new category with 14 types, taken from the subcategories of GEM's coal mine methane sources data dictionary. The "how to recognise it" lists for these types are first drafts and need review by someone who knows the infrastructure.
+- **135 component examples**, imported with `scripts/import_cmm_dictionary.py`. One spreadsheet example (a drainage pipeline) has no single location and was skipped.
+- **New example fields** in `data/catalog.csv`: `source_id` (the feature ID in the source dataset), `source_date`, `imagery_date`, `coordinates_precision` and `confidence`. Examples whose description says "possible" or similar are marked `uncertain` and show a badge.
+- **Not yet checked on Esri imagery.** The imported examples were identified on Google Earth Pro, sometimes on older imagery. They are tagged `needs imagery check` until someone confirms the feature is visible on the Esri imagery shown here. `imagery_date` is blank for the same reason.
+
+Before the **+ Add** page can submit to this repository, set `REPO` at the top of `site/app.js` and create the `new-example` and `approved` labels.
 
 ## Adding examples (no coding)
 
@@ -42,6 +54,7 @@ data/
 scripts/
   build.py           validates the CSVs and writes site/data/catalog.json (standard library only)
   ingest_issue.py    adds rows from an approved GitHub issue to catalog.csv
+  import_cmm_dictionary.py  one-off import of GEM's coal mine methane sources dictionary (needs openpyxl)
 site/                the web app: index.html, app.js, style.css
 .github/workflows/
   pages.yml          checks the data and publishes the site on every push to main

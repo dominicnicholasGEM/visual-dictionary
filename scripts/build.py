@@ -27,6 +27,9 @@ NO = {"no", "n", "false", "0", ""}
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 DEFAULT_ZOOM = 15
+PRECISIONS = {"", "estimated", "extracted", "reported"}
+CONFIDENCES = {"", "high", "uncertain"}
+DATE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
 
 CATALOG_REQUIRED = ["id", "title", "infra_type", "latitude", "longitude", "country", "status"]
 
@@ -108,7 +111,13 @@ def load_types(category_ids, tracker_ids, errors):
             "also_called": split_list(r.get("also_called")),
             "description": r.get("description", ""),
             "visual_cues": split_list(r.get("visual_cues")),
+            "parent": r.get("parent_type", ""),
         })
+    # A component type names the facility type it is found inside.
+    for t in types:
+        if t["parent"] and (t["parent"] not in seen or t["parent"] == t["id"]):
+            errors.add("taxonomy.csv ({})".format(t["id"]),
+                       "unknown parent_type '{}' (must be another type_id)".format(t["parent"]))
     return types
 
 
@@ -148,6 +157,15 @@ def load_examples(type_ids, errors):
             zoom = number(r["zoom"], 3, 19, "zoom", where, errors, cast=int)
         if r.get("reference_url") and not r["reference_url"].startswith(("http://", "https://")):
             errors.add(where, "reference_url must start with http:// or https://")
+        imagery_date = r.get("imagery_date", "")
+        if imagery_date and not DATE.match(imagery_date):
+            errors.add(where, "imagery_date must look like 2023, 2023-08 or 2023-08-14")
+        precision = r.get("coordinates_precision", "").lower()
+        if precision not in PRECISIONS:
+            errors.add(where, "coordinates_precision must be estimated, extracted, reported or blank")
+        confidence = r.get("confidence", "").lower()
+        if confidence not in CONFIDENCES:
+            errors.add(where, "confidence must be high, uncertain or blank")
         if status != "published":
             continue
         examples.append({
@@ -166,6 +184,11 @@ def load_examples(type_ids, errors):
             "cover": cover in YES,
             "contributor": r.get("contributor", ""),
             "tags": split_list(r.get("tags")),
+            "source_id": r.get("source_id", ""),
+            "source_date": r.get("source_date", ""),
+            "imagery_date": imagery_date,
+            "coordinates_precision": precision,
+            "confidence": confidence,
         })
     return examples
 
@@ -198,6 +221,7 @@ def main():
         t["count"] = len(items)
         cover = next((e for e in items if e["cover"]), items[0] if items else None)
         t["cover"] = cover["id"] if cover else None
+        t["children"] = sorted((c["id"] for c in types if c["parent"] == t["id"]), key=lambda i: type_name[i].lower())
 
     payload = {
         "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

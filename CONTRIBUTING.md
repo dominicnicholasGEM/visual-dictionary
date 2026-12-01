@@ -42,6 +42,11 @@ An example is a location where a type of infrastructure is clearly visible. No s
 | `contributor` | | Your name or handle. |
 | `tags` | | Separated by `;`, e.g. `coastal; under construction`. |
 | `status` | ✔ | `published` or `draft` (drafts are checked but not shown). |
+| `source_id` | | The feature's ID in the dataset it came from, e.g. `M0998.P25`. |
+| `source_date` | | Date of the research source, as free text. |
+| `imagery_date` | | Date of the imagery on which the feature is clearly visible: `2023`, `2023-08` or `2023-08-14`. |
+| `coordinates_precision` | | `estimated`, `extracted` or `reported`. |
+| `confidence` | | `high` or `uncertain`. Leave blank if not recorded. |
 
 ### Imagery gaps
 
@@ -59,5 +64,6 @@ Add a row to `data/taxonomy.csv`:
 - `also_called`: other names, separated by `;`.
 - `description`: one or two sentences on what it is.
 - `visual_cues`: what it looks like from above, as short phrases separated by `;`. These become the "How to recognise it" list.
+- `parent_type`: for a component found inside a facility, the `type_id` of that facility type (e.g. `coal-mine-underground` for a ventilation shaft). Leave blank for whole facilities.
 
 New sectors go in `data/categories.csv` (with a colour). New GEM trackers go in `data/gem_trackers.csv`.

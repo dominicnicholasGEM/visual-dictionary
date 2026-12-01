@@ -1,5 +1,6 @@
 category_id,name,color,description
 coal,Coal,#4a4a4a,"Coal mining, handling, shipping and coal-fired power."
+coal-mine-components,Coal mine components,#3f4f8c,"Surface features inside coal mines, including potential methane sources: ventilation, gas drainage and production infrastructure."
 oil,Oil,#9a5b13,"Oil and gas extraction, refining, storage, pipelines and oil-fired power."
 gas,Natural gas,#1f6fb4,"Gas processing, pipelines, compression, storage and gas-fired power."
 lng,LNG,#6a3d9a,"Liquefied natural gas: liquefaction, regasification, storage and shipping."

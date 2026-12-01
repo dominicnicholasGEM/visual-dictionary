@@ -2,6 +2,10 @@
 
 Newest entries first.
 
+## 2026-12-01 · main
+Made this copy of amaliallgem/visual-dictionary and extended it to hold components inside facilities. Added a `parent_type` column, a "Coal mine components" category with 14 types, and 135 examples imported from GEM's coal mine methane sources visual dictionary (v1.0.1). Added example fields for source ID, source date, imagery date, coordinates precision and confidence, and showed them in the app. The Add page's target repository is now a placeholder to be set.
+- Files: `data/categories.csv`, `data/taxonomy.csv`, `data/catalog.csv`, `scripts/build.py`, `scripts/import_cmm_dictionary.py`, `site/app.js`, `site/style.css`, `README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `CHANGELOG.md`
+
 ## 2026-11-24 · main
 Added a `sessions/` folder with a summary of the conversation that built this repo: goals, decisions, how the design changed, and next steps. It contains no personal data.
 - Files: `sessions/README.md`, `sessions/summary/2026-11-18_building-the-visual-dictionary.md`, `CHANGELOG.md`

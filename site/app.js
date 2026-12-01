@@ -15,7 +15,7 @@
 
   // ---------- settings ----------
   // GitHub repository that receives new examples submitted from the #/add page.
-  const REPO = "amaliallgem/visual-dictionary";
+  const REPO = "YOUR-ORG/visual-dictionary"; // TODO: set to this repository, e.g. "my-org/visual-dictionary"
 
   // Imagery: one provider, Esri World Imagery, streamed at view time and shown
   // with Esri's credit line. Nothing is downloaded or redistributed.
@@ -35,7 +35,8 @@
 
   // Column order of data/catalog.csv (used by the #/add page).
   const CSV_COLUMNS = ["id", "title", "infra_type", "latitude", "longitude", "zoom", "country", "region",
-    "facility_name", "gem_id", "reference_url", "description", "cover", "contributor", "tags", "status"];
+    "facility_name", "gem_id", "reference_url", "description", "cover", "contributor", "tags", "status",
+    "source_id", "source_date", "imagery_date", "coordinates_precision", "confidence"];
 
   const state = {
     data: null,
@@ -116,7 +117,7 @@
     const c = state.catById[t.category] || {};
     return norm([
       ex.title, ex.facility_name, ex.country, ex.region, ex.description,
-      ex.tags.join(" "), ex.gem_id, t.name, (t.also_called || []).join(" "), c.name,
+      ex.tags.join(" "), ex.gem_id, ex.source_id, ex.confidence, t.name, (t.also_called || []).join(" "), c.name,
     ].join(" "));
   }
   function matches(text, query) {
@@ -158,7 +159,7 @@
       <div class="card-body">
         <div class="card-type"><span class="dot" style="background:${esc(c.color)}"></span>${esc(t.name)}</div>
         <div class="card-title">${esc(ex.title)}</div>
-        <div class="card-meta">${esc(place)}</div>
+        <div class="card-meta">${esc(place)}${ex.confidence === "uncertain" ? ` <span class="conf-badge uncertain">uncertain</span>` : ""}</div>
       </div>
     </a>`;
   }
@@ -348,8 +349,10 @@
     const c = state.catById[t.category];
     const examples = state.data.examples.filter((e) => e.type === id);
     const cover = t.cover ? state.exById[t.cover] : null;
+    const parent = t.parent ? state.typeById[t.parent] : null;
+    const children = (t.children || []).map((k) => state.typeById[k]).filter(Boolean);
     main.innerHTML = `
-      <div class="crumbs"><a href="#/index">A–Z index</a> › <a href="#/categories#cat-${esc(c.id)}">${esc(c.name)}</a></div>
+      <div class="crumbs"><a href="#/index">A–Z index</a> › <a href="#/categories#cat-${esc(c.id)}">${esc(c.name)}</a>${parent ? ` › <a href="#/type/${esc(parent.id)}">${esc(parent.name)}</a>` : ""}</div>
       <h1>${esc(t.name)}</h1>
       <div class="detail">
         <div>
@@ -360,6 +363,7 @@
         </div>
         <div>
           <p>${catChip(t.category)}</p>
+          ${parent ? `<p class="part-of">Found inside: <a href="#/type/${esc(parent.id)}"><strong>${esc(parent.name)}</strong></a></p>` : ""}
           <p>${esc(t.description)}</p>
           ${t.also_called.length ? `<p class="entry-sub">Also called: ${esc(t.also_called.join(", "))}</p>` : ""}
           ${cuesHTML(t)}
@@ -367,7 +371,13 @@
         </div>
       </div>
       <h2>Examples (${examples.length}) <a class="add-link" href="#/add?type=${esc(t.id)}">+ Add an example</a></h2>
-      ${examples.length ? `<div class="grid">${examples.map(cardHTML).join("")}</div>` : `<p class="empty">No examples yet.</p>`}`;
+      ${examples.length ? `<div class="grid">${examples.map(cardHTML).join("")}</div>` : `<p class="empty">No examples yet.</p>`}
+      ${children.length ? `<h2>Components found inside (${children.length})</h2>
+        <p class="lede">Smaller features to look for within this kind of site. Each has its own entry and examples.</p>
+        <div class="type-tiles">${children.map((k) => `<a class="type-tile ${k.count ? "" : "empty-type"}" href="#/type/${esc(k.id)}">
+            <div class="thumb">${coverHTML(k.cover ? state.exById[k.cover] : null, -1)}</div>
+            <div class="label">${esc(k.name)}<small>${k.count ? plural(k.count, "example") : "Needs an example"}</small></div>
+          </a>`).join("")}</div>` : ""}`;
     if (cover) bigMap(document.getElementById("bigmap"), cover, c.color);
     mountCovers();
   }
@@ -394,7 +404,12 @@
             ${row("Facility", esc(ex.facility_name))}
             ${row("Location", esc([ex.region, ex.country].filter(Boolean).join(", ")))}
             ${row("Coordinates", `<button class="copy" data-copy="${ex.lat}, ${ex.lon}" title="Copy">${ex.lat.toFixed(5)}, ${ex.lon.toFixed(5)}</button>`)}
+            ${row("Coordinates precision", esc(ex.coordinates_precision))}
             ${row("GEM ID", esc(ex.gem_id))}
+            ${row("Source feature ID", esc(ex.source_id))}
+            ${row("Source date", esc(ex.source_date))}
+            ${row("Imagery date", esc(ex.imagery_date))}
+            ${row("Confidence", ex.confidence ? `<span class="conf-badge ${esc(ex.confidence)}">${esc(ex.confidence)}</span>` : "")}
             ${row("Tags", esc(ex.tags.join(", ")))}
             ${row("Contributor", esc(ex.contributor))}
           </dl>
@@ -511,6 +526,10 @@
             <label>GEM ID<input name="gem_id" placeholder="e.g. G100000109409"></label>
             <label>Reference URL<input name="reference_url" type="url" placeholder="https://www.gem.wiki/…"></label>
           </div>
+          <div class="two">
+            <label>Imagery date<input name="imagery_date" placeholder="2023-08" pattern="\\d{4}(-\\d{2}(-\\d{2})?)?"></label>
+            <label>Confidence<select name="confidence"><option value="">Not recorded</option><option value="high">High</option><option value="uncertain">Uncertain</option></select></label>
+          </div>
           <label>What to notice<textarea name="description" rows="3" placeholder="What does this example show? Which features are visible?"></textarea></label>
           <div class="two">
             <label>Tags<input name="tags" placeholder="coastal; under construction"></label>
@@ -570,6 +589,10 @@
         contributor: f("contributor").value.trim(),
         tags: f("tags").value.trim(),
         status: "published",
+        source_id: "", source_date: "",
+        imagery_date: f("imagery_date").value.trim(),
+        coordinates_precision: "",
+        confidence: f("confidence").value,
       };
     }
     function toCsv(r) { return CSV_COLUMNS.map((k) => csvCell(r[k])).join(","); }
@@ -739,6 +762,9 @@
         <li>Each <strong>type page</strong> explains what to look for and shows a live satellite map of an example. Each <strong>example page</strong> has a full interactive map, a scale bar and links to view the site in other tools.</li>
         <li><strong>Add</strong> lets anyone propose a new example: frame it on the map, fill in the details and submit it for review.</li>
       </ul>
+      <h2>Facilities and components</h2>
+      <p>Most entries describe a whole facility, such as an underground coal mine. Some describe a <strong>component</strong> found inside a facility, such as a ventilation shaft or a methane flare. A component entry links to its parent facility, and a facility page lists its components. The coal mine components and their examples come from Global Energy Monitor's coal mine boundaries and methane sources research (version 1.0.1).</p>
+      <p>Component examples can record a source date, an imagery date, the precision of the coordinates, and a confidence level. Examples tagged <em>needs imagery check</em> were identified on other imagery and have not yet been confirmed on the Esri imagery shown here.</p>
       <h2>Imagery</h2>
       <p>No images are stored in this project. Maps stream <strong>Esri World Imagery</strong> live, with Esri's credit line on every map: ${IMAGERY.attribution}. Imagery dates and resolution vary by place, and Esri has little detailed imagery over open sea.</p>
       <h2>Data</h2>
