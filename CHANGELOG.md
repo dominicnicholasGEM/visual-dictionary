@@ -3,6 +3,10 @@
 Newest entries first.
 
 ## 2026-12-01 · main
+Added an option to show Google satellite imagery through the Map Tiles API, by pasting an API key into `site/app.js`. Esri stays the default and the fallback. Not yet tested with a real key.
+- Files: `site/app.js`, `site/style.css`, `site/index.html`, `README.md`, `CHANGELOG.md`
+
+## 2026-12-01 · main
 Made this copy of amaliallgem/visual-dictionary and extended it to hold components inside facilities. Added a `parent_type` column, a "Coal mine components" category with 14 types, and 135 examples imported from GEM's coal mine methane sources visual dictionary (v1.0.1). Added example fields for source ID, source date, imagery date, coordinates precision and confidence, and showed them in the app. The Add page's target repository is now a placeholder to be set.
 - Files: `data/categories.csv`, `data/taxonomy.csv`, `data/catalog.csv`, `scripts/build.py`, `scripts/import_cmm_dictionary.py`, `site/app.js`, `site/style.css`, `README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `CHANGELOG.md`
 

@@ -280,3 +280,6 @@ h2 { font-size: 20px; margin: 28px 0 10px; }
 .conf-badge.uncertain { background: #fdecc8; color: #7a4b00; }
 .conf-badge.high { background: #d9f0dd; color: #1d5a2a; }
 .part-of { margin: 0 0 8px; }
+
+/* Google imagery: wordmark shown on every map, as its terms require */
+.google-logo { font: 600 13px/1 Arial, sans-serif; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.9); margin: 0 0 4px 6px; pointer-events: none; }

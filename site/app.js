@@ -1,5 +1,6 @@
 /* Visual Dictionary – a dependency-free single-page app (plus Leaflet for maps).
- * No imagery is stored: every example is a location shown on live Esri imagery.
+ * No imagery is stored: every example is a location shown on live imagery
+ * (Esri by default, or Google if GOOGLE_MAPS_API_KEY is set).
  * Reads data/catalog.json (written by scripts/build.py) and renders:
  *   #/               browse all examples (cards with live satellite covers)
  *   #/index          A–Z dictionary index of infrastructure types
@@ -32,6 +33,16 @@
     short: "© Esri, Maxar",
   };
   const LABELS_URL = ESRI_BASE + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" + KEY_QS;
+
+  // Optional: Google satellite imagery through the Map Tiles API. Paste a Google
+  // Maps Platform API key with the Map Tiles API enabled. The key is visible to
+  // anyone who opens the site, so restrict it to this site's address (HTTP
+  // referrer) and to the Map Tiles API, and set a quota. Leave "" to use Esri.
+  // If Google can't be reached, the app falls back to Esri.
+  const GOOGLE_MAPS_API_KEY = "";
+  const GOOGLE_TILES = "https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}";
+  const google = { session: "", labels: "" };
+  const providerName = () => (google.session ? "Google" : "Esri");
 
   // Column order of data/catalog.csv (used by the #/add page).
   const CSV_COLUMNS = ["id", "title", "infra_type", "latitude", "longitude", "zoom", "country", "region",
@@ -74,15 +85,77 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
   };
 
-  function imageryLayer(short) {
+  // Google needs a session token before any tile request. Tokens last about
+  // two weeks, so they are kept in the browser and reused until they expire.
+  function googleSession(name, body) {
+    const cacheKey = "vd-google-" + name;
+    try {
+      const c = JSON.parse(store.get(cacheKey, "null"));
+      if (c && c.key === GOOGLE_MAPS_API_KEY && c.expiry * 1000 > Date.now() + 3600e3) return Promise.resolve(c.session);
+    } catch (e) { /* ignore */ }
+    return fetch("https://tile.googleapis.com/v1/createSession?key=" + encodeURIComponent(GOOGLE_MAPS_API_KEY), {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    }).then((r) => { if (!r.ok) throw new Error("createSession " + r.status); return r.json(); })
+      .then((j) => {
+        store.set(cacheKey, JSON.stringify({ key: GOOGLE_MAPS_API_KEY, session: j.session, expiry: +j.expiry }));
+        return j.session;
+      });
+  }
+  function initImagery() {
+    if (!GOOGLE_MAPS_API_KEY) return Promise.resolve();
+    const base = { language: "en-US", region: "US" };
+    return googleSession("satellite", Object.assign({ mapType: "satellite" }, base))
+      .then((s) => {
+        google.session = s;
+        return googleSession("labels", Object.assign({ mapType: "satellite", layerTypes: ["layerRoadmap"], overlay: true }, base))
+          .then((l) => { google.labels = l; }).catch(() => { /* labels are optional */ });
+      })
+      .catch((err) => { console.warn("Google imagery unavailable, using Esri instead:", err); google.session = ""; });
+  }
+  const googleUrl = (session) => GOOGLE_TILES + "?session=" + encodeURIComponent(session) + "&key=" + encodeURIComponent(GOOGLE_MAPS_API_KEY);
+
+  // Google's terms require the attribution it returns for the area in view, and
+  // its logo. The same reply says how far in the imagery goes for that area.
+  function googleCredit(m, layer) {
+    let current = "", timer = null;
+    const logo = L.control({ position: "bottomleft" });
+    logo.onAdd = () => { const d = L.DomUtil.create("div", "google-logo"); d.textContent = "Google"; return d; };
+    logo.addTo(m);
+    const refresh = () => {
+      const b = m.getBounds();
+      const q = "session=" + encodeURIComponent(google.session) + "&key=" + encodeURIComponent(GOOGLE_MAPS_API_KEY) +
+        "&zoom=" + Math.round(m.getZoom()) + "&north=" + Math.min(b.getNorth(), 89.9) + "&south=" + Math.max(b.getSouth(), -89.9) +
+        "&east=" + L.Util.wrapNum(b.getEast(), [-180, 180], true) + "&west=" + L.Util.wrapNum(b.getWest(), [-180, 180], true);
+      fetch("https://tile.googleapis.com/tile/v1/viewport?" + q).then((r) => (r.ok ? r.json() : null)).then((j) => {
+        if (!j || !m.attributionControl) return;
+        if (j.copyright && j.copyright !== current) {
+          if (current) m.attributionControl.removeAttribution(esc(current));
+          current = j.copyright;
+          m.attributionControl.addAttribution(esc(current));
+        }
+        const deepest = Math.max.apply(null, (j.maxZoomRects || []).map((r) => r.maxZoom).concat([0]));
+        if (deepest && deepest !== layer.options.maxNativeZoom) { layer.options.maxNativeZoom = deepest; layer.redraw(); }
+      }).catch(() => { /* keep the last credit */ });
+    };
+    m.on("moveend", () => { clearTimeout(timer); timer = setTimeout(refresh, 500); });
+    m.whenReady(refresh);
+  }
+
+  function imageryLayer(short, m) {
+    if (google.session) {
+      const layer = L.tileLayer(googleUrl(google.session), { maxZoom: 21, maxNativeZoom: 19 });
+      if (m) googleCredit(m, layer);
+      return layer;
+    }
     return L.tileLayer(IMAGERY.url, { maxZoom: 19, maxNativeZoom: 19, attribution: short ? IMAGERY.short : IMAGERY.attribution });
   }
   function labelsLayer() {
+    if (google.session && google.labels) return L.tileLayer(googleUrl(google.labels), { maxZoom: 21, maxNativeZoom: 19, pane: "overlayPane" });
     return L.tileLayer(LABELS_URL, { maxZoom: 19, pane: "overlayPane" });
   }
   // Satellite + an optional "Place labels" overlay that remembers its setting.
   function addImagery(m) {
-    imageryLayer(false).addTo(m);
+    imageryLayer(false, m).addTo(m);
     const labels = labelsLayer();
     if (state.labels) labels.addTo(m);
     L.control.layers(null, { "Place labels": labels }, { position: "topright" }).addTo(m);
@@ -143,7 +216,7 @@
           doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false,
         }).setView([+el.dataset.lat, +el.dataset.lon], +el.dataset.zoom);
         m.attributionControl.setPrefix(false);
-        imageryLayer(true).addTo(m);
+        imageryLayer(true, m).addTo(m);
         maps.push(m);
       });
     }, { rootMargin: "200px" });
@@ -395,7 +468,7 @@
       <div class="detail">
         <div>
           <div id="bigmap" class="bigmap"></div>
-          <p class="map-caption">Live Esri imagery. Imagery dates vary by place. Turn on place labels with the layer button.</p>
+          <p class="map-caption">Live ${providerName()} imagery. Imagery dates vary by place. Turn on place labels with the layer button.</p>
         </div>
         <div>
           <p><a href="#/type/${esc(t.id)}"><strong>${esc(t.name)}</strong></a> ${catChip(t.category)}</p>
@@ -766,7 +839,7 @@
       <p>Most entries describe a whole facility, such as an underground coal mine. Some describe a <strong>component</strong> found inside a facility, such as a ventilation shaft or a methane flare. A component entry links to its parent facility, and a facility page lists its components. The coal mine components and their examples come from Global Energy Monitor's coal mine boundaries and methane sources research (version 1.0.1).</p>
       <p>Component examples can record a source date, an imagery date, the precision of the coordinates, and a confidence level. Examples tagged <em>needs imagery check</em> were identified on other imagery and have not yet been confirmed on the Esri imagery shown here.</p>
       <h2>Imagery</h2>
-      <p>No images are stored in this project. Maps stream <strong>Esri World Imagery</strong> live, with Esri's credit line on every map: ${IMAGERY.attribution}. Imagery dates and resolution vary by place, and Esri has little detailed imagery over open sea.</p>
+      <p>No images are stored in this project. Maps stream <strong>${google.session ? "Google satellite imagery" : "Esri World Imagery"}</strong> live, with the provider's credit line on every map. Imagery dates and resolution vary by place, and detailed imagery is scarce over open sea.</p>
       <h2>Data</h2>
       <p>Example locations and facility names marked with a GEM ID come from <a href="https://globalenergymonitor.org" target="_blank" rel="noopener">Global Energy Monitor</a> trackers (CC BY 4.0). Place-name search and country auto-fill on the Add page use <a href="https://nominatim.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap Nominatim</a>.</p>
       <p class="entry-sub">Data built ${esc(d.generated)}.</p>
@@ -833,7 +906,7 @@
       data.gem_trackers.forEach((t) => (state.trackerById[t.id] = t));
       document.getElementById("generated").textContent = "· Updated " + data.generated.slice(0, 10);
       lastHash = location.hash.split("#").slice(0, 2).join("#");
-      render();
+      return initImagery().then(render);
     })
     .catch(() => {
       main.innerHTML = `<h1>No data yet</h1><p class="empty">Couldn't load <code>data/catalog.json</code>. Run <code>python3 scripts/build.py</code> and serve the <code>site/</code> folder.</p>`;

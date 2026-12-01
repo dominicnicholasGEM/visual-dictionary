@@ -75,6 +75,16 @@ All maps use one provider, **Esri World Imagery**, streamed at view time with Es
 - **Account:** The app uses Esri's public tile endpoint, which needs no account. Before heavy or public use, create a free **ArcGIS Location Platform** account, generate an API key restricted to basemaps, and paste it into `ESRI_API_KEY` at the top of `site/app.js`. The app then switches to Esri's keyed endpoint. Esri's terms of use apply either way.
 - **Limits:** Esri has little detailed imagery over open sea, so offshore wind farms, platforms and FSRUs moored offshore may show as blank water. Imagery dates vary, so some sites show older or newer stages than GEM's status.
 
+### Using Google satellite imagery instead
+
+The app can show Google satellite imagery through the **Map Tiles API**. It is off by default.
+
+1. In the Google Cloud project, enable the **Map Tiles API** and make sure billing is on.
+2. Create an API key for the site. Restrict it to the Map Tiles API and to this site's address as an HTTP referrer (add `http://localhost:8765/*` for local previews). Set a daily quota.
+3. Paste the key into `GOOGLE_MAPS_API_KEY` at the top of `site/app.js`.
+
+The key is visible to anyone who opens the site, which is normal for map keys and is why the restrictions matter. If Google can't be reached, the app falls back to Esri. The map shows the attribution Google returns for each view and a "Google" wordmark; check Google's Map Tiles API policies for the exact logo requirement before public launch. This option has not been tested with a real key yet. Google's terms cover displaying the imagery in a map like this; they do not cover saving or redistributing it.
+
 ## Example data
 
 Examples marked with a GEM ID come from Global Energy Monitor's public tracker map data (CC BY 4.0), retrieved November 2026:
