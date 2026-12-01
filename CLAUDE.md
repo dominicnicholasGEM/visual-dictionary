@@ -1,5 +1,8 @@
 # Notes for Claude
 
+## Start here
+Read `docs/project-context.md` first. It explains the larger project this repo belongs to, the decisions made so far, the open questions and the next steps.
+
 ## Change log
 After every change you make to this repo, add an entry at the top of CHANGELOG.md with:
 - Date and branch

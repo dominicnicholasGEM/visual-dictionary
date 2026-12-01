@@ -3,6 +3,10 @@
 Newest entries first.
 
 ## 2026-12-01 · main
+Added `docs/project-context.md`, a handover note covering the larger identification workflow, decisions, open questions and next steps, and pointed CLAUDE.md at it.
+- Files: `docs/project-context.md`, `CLAUDE.md`, `CHANGELOG.md`
+
+## 2026-12-01 · main
 Added an option to show Google satellite imagery through the Map Tiles API, by pasting an API key into `site/app.js`. Esri stays the default and the fallback. Not yet tested with a real key.
 - Files: `site/app.js`, `site/style.css`, `site/index.html`, `README.md`, `CHANGELOG.md`
 

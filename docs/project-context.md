@@ -1,0 +1,47 @@
+# Project context and handover
+
+This note carries over the thinking from the planning conversation (25 November to 1 December 2026) that led to this repository. Read it before starting new work.
+
+## The larger goal
+
+Build a repeatable workflow that identifies energy infrastructure in satellite imagery, for any asset class, and records validated findings in one database. Plume attribution (matching methane plumes to infrastructure) is a later consumer of that database and is set aside for now.
+
+The workflow, in order:
+
+1. **Definitions** per asset class: types, descriptions, visual cues, reference examples. This repository is that layer.
+2. **Candidate locations** from inventories (GEM trackers) and chosen search regions.
+3. **Image chips**: a tight crop and a wider context crop per location, with the imagery date recorded.
+4. **Identifier**: Claude or a trained detector classifies each chip. External datasets that are already model-identified skip this step.
+5. **Human validation**: confirm, reject or reclassify, with a reason.
+6. **Dictionary updates**: the best confirmed examples and the rejected lookalikes flow back into the definitions.
+7. **Findings database**: confirmed features in one schema, with observation dates and provenance.
+
+## What exists now
+
+- This repository: a copy of `amaliallgem/visual-dictionary`, extended with component types, the coal mine methane source examples, extra provenance fields, and an optional Google imagery provider. See `README.md` and `CHANGELOG.md`.
+- The source spreadsheet for the coal mine examples (`data_and_visual_dictionary.xlsx`, version 1.0.1) is **not** in this repository. It contains Google Earth screenshots, so keep it out of any public repo.
+- A resolution test at the Buchanan #1 ventilation shaft showed NAIP aerial imagery (0.6 m, public domain, US only) is softer than Google Earth Pro but adequate for shafts and other facility-scale features.
+
+## Decisions so far
+
+- The workflow stays asset-agnostic. Everything specific to an asset class lives in the definitions.
+- Facility-level types and component-level types live in one dictionary, linked by `parent_type`.
+- Lookalikes are not collected up front. They come from rejected candidates during validation.
+- The identifier should be a script calling the Claude API, not a chat, so runs are repeatable and versioned.
+- Uncertainty is its own field (`confidence`), not wording inside a description.
+
+## Open questions
+
+- **Imagery for model use.** Google's and Esri's terms appear to allow displaying imagery in a map but restrict storing it or using it with AI models. Which imagery the identifier may use is unresolved. NAIP works for US prototypes. Possible open sources elsewhere (Poland, New South Wales, Queensland) are unchecked. Commercial archive licences (Maxar, Airbus, Planet SkySat) are unexplored.
+- **Historical imagery.** Many coal mine examples were clearest on older Google Earth Pro imagery. No API in use here serves historical imagery, and `imagery_date` is blank for the imported examples.
+- **Questions for GEM, not yet sent:** whether GEM has Planet (and SkySat) access or any other high-resolution imagery licence, and who has reviewed imagery terms.
+- **Coking ovens.** A dataset of coke oven boundaries identified by Transition Zero's vision models exists. It should enter at human validation (sample first to measure precision), and could supply examples for the empty `coke-oven-battery` type. Its licence and imagery dates are unknown.
+- **Whether this copy merges back** into the original repository. The original author has not yet been consulted.
+
+## Suggested next steps
+
+1. Review the draft "how to recognise it" lists for the 14 coal mine component types.
+2. Check the imported examples on the live imagery and remove the `needs imagery check` tag from those that are clear; adjust zoom or drop those that are not.
+3. Set `REPO` in `site/app.js`, add a Google Maps Platform key if wanted, publish with GitHub Pages, and demo.
+4. Prototype the identifier on 20 to 30 US locations using NAIP chips and the definitions here, and measure it against the known coal mine features.
+5. Build a validation interface that records decisions and rejected lookalikes.
