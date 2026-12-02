@@ -1,6 +1,6 @@
 /* Visual Dictionary – a dependency-free single-page app (plus Leaflet for maps).
  * No imagery is stored: every example is a location shown on live imagery
- * (Esri by default, or Google if GOOGLE_MAPS_API_KEY is set).
+ * (Google or Esri, chosen in config.js).
  * Reads data/catalog.json (written by scripts/build.py) and renders:
  *   #/               browse all examples (cards with live satellite covers)
  *   #/index          A–Z dictionary index of infrastructure types
@@ -15,14 +15,22 @@
   "use strict";
 
   // ---------- settings ----------
+  // Configured in config.js (window.VD_CONFIG). These are the defaults.
+  const CFG = Object.assign({ repo: "YOUR-ORG/visual-dictionary", imagery: "esri", googleMapsApiKey: "", esriApiKey: "" },
+    window.VD_CONFIG || {});
   // GitHub repository that receives new examples submitted from the #/add page.
-  const REPO = "YOUR-ORG/visual-dictionary"; // TODO: set to this repository, e.g. "my-org/visual-dictionary"
+  const REPO = CFG.repo;
 
-  // Imagery: one provider, Esri World Imagery, streamed at view time and shown
-  // with Esri's credit line. Nothing is downloaded or redistributed.
-  // Optional: paste a free ArcGIS Location Platform API key to use Esri's keyed
-  // endpoint (recommended before heavy or public use). Leave "" for the public one.
-  const ESRI_API_KEY = "";
+  // Imagery is streamed at view time and shown with the provider's credit line.
+  // Nothing is downloaded or redistributed. The provider is CFG.imagery
+  // ("google" or "esri"); ?imagery=esri|google in the address overrides it.
+  const requested = (() => {
+    const q = new URLSearchParams(location.search).get("imagery");
+    return String(q || CFG.imagery || "esri").toLowerCase();
+  })();
+
+  // Esri World Imagery: the default, and the fallback when Google is unavailable.
+  const ESRI_API_KEY = CFG.esriApiKey || "";
   const ESRI_BASE = ESRI_API_KEY
     ? "https://ibasemaps-api.arcgis.com/arcgis/rest/services/"
     : "https://server.arcgisonline.com/ArcGIS/rest/services/";
@@ -34,15 +42,13 @@
   };
   const LABELS_URL = ESRI_BASE + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" + KEY_QS;
 
-  // Optional: Google satellite imagery through the Map Tiles API. Paste a Google
-  // Maps Platform API key with the Map Tiles API enabled. The key is visible to
-  // anyone who opens the site, so restrict it to this site's address (HTTP
-  // referrer) and to the Map Tiles API, and set a quota. Leave "" to use Esri.
-  // If Google can't be reached, the app falls back to Esri.
-  const GOOGLE_MAPS_API_KEY = "";
+  // Google satellite imagery through the Map Tiles API (needs CFG.googleMapsApiKey).
+  const GOOGLE_MAPS_API_KEY = CFG.googleMapsApiKey || "";
   const GOOGLE_TILES = "https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}";
   const google = { session: "", labels: "" };
   const providerName = () => (google.session ? "Google" : "Esri");
+  // Why Google was asked for but isn't in use ("" when that doesn't apply).
+  let fallbackReason = "";
 
   // Column order of data/catalog.csv (used by the #/add page).
   const CSV_COLUMNS = ["id", "title", "infra_type", "latitude", "longitude", "zoom", "country", "region",
@@ -102,7 +108,12 @@
       });
   }
   function initImagery() {
-    if (!GOOGLE_MAPS_API_KEY) return Promise.resolve();
+    if (requested !== "google") return Promise.resolve();
+    if (!GOOGLE_MAPS_API_KEY) {
+      fallbackReason = "no Google Maps API key is set in config.js";
+      console.warn("Google imagery requested but " + fallbackReason + "; using Esri instead.");
+      return Promise.resolve();
+    }
     const base = { language: "en-US", region: "US" };
     return googleSession("satellite", Object.assign({ mapType: "satellite" }, base))
       .then((s) => {
@@ -110,7 +121,11 @@
         return googleSession("labels", Object.assign({ mapType: "satellite", layerTypes: ["layerRoadmap"], overlay: true }, base))
           .then((l) => { google.labels = l; }).catch(() => { /* labels are optional */ });
       })
-      .catch((err) => { console.warn("Google imagery unavailable, using Esri instead:", err); google.session = ""; });
+      .catch((err) => {
+        fallbackReason = "Google imagery could not be loaded";
+        console.warn("Google imagery unavailable, using Esri instead:", err);
+        google.session = "";
+      });
   }
   const googleUrl = (session) => GOOGLE_TILES + "?session=" + encodeURIComponent(session) + "&key=" + encodeURIComponent(GOOGLE_MAPS_API_KEY);
 
@@ -468,7 +483,7 @@
       <div class="detail">
         <div>
           <div id="bigmap" class="bigmap"></div>
-          <p class="map-caption">Live ${providerName()} imagery. Imagery dates vary by place. Turn on place labels with the layer button.</p>
+          <p class="map-caption">Live ${providerName()} imagery${fallbackReason ? ` (${esc(fallbackReason)}, so showing Esri)` : ""}. Imagery dates vary by place. Turn on place labels with the layer button.</p>
         </div>
         <div>
           <p><a href="#/type/${esc(t.id)}"><strong>${esc(t.name)}</strong></a> ${catChip(t.category)}</p>
@@ -837,7 +852,7 @@
       </ul>
       <h2>Facilities and components</h2>
       <p>Most entries describe a whole facility, such as an underground coal mine. Some describe a <strong>component</strong> found inside a facility, such as a ventilation shaft or a methane flare. A component entry links to its parent facility, and a facility page lists its components. The coal mine components and their examples come from Global Energy Monitor's coal mine boundaries and methane sources research (version 1.0.1).</p>
-      <p>Component examples can record a source date, an imagery date, the precision of the coordinates, and a confidence level. Examples tagged <em>needs imagery check</em> were identified on other imagery and have not yet been confirmed on the Esri imagery shown here.</p>
+      <p>Component examples can record a source date, an imagery date, the precision of the coordinates, and a confidence level. Examples tagged <em>needs imagery check</em> were identified on other imagery and have not yet been confirmed on the imagery shown here.</p>
       <h2>Imagery</h2>
       <p>No images are stored in this project. Maps stream <strong>${google.session ? "Google satellite imagery" : "Esri World Imagery"}</strong> live, with the provider's credit line on every map. Imagery dates and resolution vary by place, and detailed imagery is scarce over open sea.</p>
       <h2>Data</h2>

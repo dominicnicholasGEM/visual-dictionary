@@ -42,6 +42,6 @@ The workflow, in order:
 
 1. Review the draft "how to recognise it" lists for the 14 coal mine component types.
 2. Check the imported examples on the live imagery and remove the `needs imagery check` tag from those that are clear; adjust zoom or drop those that are not.
-3. Set `REPO` in `site/app.js`, add a Google Maps Platform key if wanted, publish with GitHub Pages, and demo.
+3. Set `repo` and add a Google Maps Platform key in `site/config.js`, publish with GitHub Pages, and demo.
 4. Prototype the identifier on 20 to 30 US locations using NAIP chips and the definitions here, and measure it against the known coal mine features.
 5. Build a validation interface that records decisions and rejected lookalikes.

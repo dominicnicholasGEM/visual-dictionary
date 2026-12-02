@@ -2,6 +2,10 @@
 
 Newest entries first.
 
+## 2026-12-02 · main
+Moved site settings into a new `site/config.js` and made the imagery provider an explicit option (`imagery: "google"` or `"esri"`), now set to Google. Without a key, or if Google fails, the site shows Esri and the map caption says why. `?imagery=esri|google` in the address overrides the setting for comparing providers.
+- Files: `site/config.js`, `site/app.js`, `site/index.html`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`
+
 ## 2026-12-01 · main
 Added `docs/project-context.md`, a handover note covering the larger identification workflow, decisions, open questions and next steps, and pointed CLAUDE.md at it.
 - Files: `docs/project-context.md`, `CLAUDE.md`, `CHANGELOG.md`

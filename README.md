@@ -31,7 +31,7 @@ A searchable visual dictionary that helps researchers recognise energy infrastru
 - **New example fields** in `data/catalog.csv`: `source_id` (the feature ID in the source dataset), `source_date`, `imagery_date`, `coordinates_precision` and `confidence`. Examples whose description says "possible" or similar are marked `uncertain` and show a badge.
 - **Not yet checked on Esri imagery.** The imported examples were identified on Google Earth Pro, sometimes on older imagery. They are tagged `needs imagery check` until someone confirms the feature is visible on the Esri imagery shown here. `imagery_date` is blank for the same reason.
 
-Before the **+ Add** page can submit to this repository, set `REPO` at the top of `site/app.js` and create the `new-example` and `approved` labels.
+Before the **+ Add** page can submit to this repository, set `repo` in `site/config.js` and create the `new-example` and `approved` labels.
 
 ## Adding examples (no coding)
 
@@ -55,7 +55,7 @@ scripts/
   build.py           validates the CSVs and writes site/data/catalog.json (standard library only)
   ingest_issue.py    adds rows from an approved GitHub issue to catalog.csv
   import_cmm_dictionary.py  one-off import of GEM's coal mine methane sources dictionary (needs openpyxl)
-site/                the web app: index.html, app.js, style.css
+site/                the web app: index.html, config.js (settings), app.js, style.css
 .github/workflows/
   pages.yml          checks the data and publishes the site on every push to main
   add-example.yml    turns approved "new example" issues into catalog rows
@@ -72,18 +72,20 @@ python3 -m http.server 8765 --directory site   # then open http://localhost:8765
 
 All maps use one provider, **Esri World Imagery**, streamed at view time with Esri's credit line. An optional **Place labels** overlay (also Esri) can be switched on with the layer button.
 
-- **Account:** The app uses Esri's public tile endpoint, which needs no account. Before heavy or public use, create a free **ArcGIS Location Platform** account, generate an API key restricted to basemaps, and paste it into `ESRI_API_KEY` at the top of `site/app.js`. The app then switches to Esri's keyed endpoint. Esri's terms of use apply either way.
+- **Account:** The app uses Esri's public tile endpoint, which needs no account. Before heavy or public use, create a free **ArcGIS Location Platform** account, generate an API key restricted to basemaps, and paste it into `esriApiKey` in `site/config.js`. The app then switches to Esri's keyed endpoint. Esri's terms of use apply either way.
 - **Limits:** Esri has little detailed imagery over open sea, so offshore wind farms, platforms and FSRUs moored offshore may show as blank water. Imagery dates vary, so some sites show older or newer stages than GEM's status.
 
-### Using Google satellite imagery instead
+### Choosing the imagery provider
 
-The app can show Google satellite imagery through the **Map Tiles API**. It is off by default.
+Set `imagery` in `site/config.js` to `"google"` or `"esri"`. It is set to `"google"`, which shows Google satellite imagery through the **Map Tiles API** once a key is added; until then the site shows Esri and says so on each map. To compare the two without editing the file, add `?imagery=esri` or `?imagery=google` to the address, for example `http://localhost:8765/?imagery=esri#/map`.
+
+To set up Google:
 
 1. In the Google Cloud project, enable the **Map Tiles API** and make sure billing is on.
 2. Create an API key for the site. Restrict it to the Map Tiles API and to this site's address as an HTTP referrer (add `http://localhost:8765/*` for local previews). Set a daily quota.
-3. Paste the key into `GOOGLE_MAPS_API_KEY` at the top of `site/app.js`.
+3. Paste the key into `googleMapsApiKey` in `site/config.js`.
 
-The key is visible to anyone who opens the site, which is normal for map keys and is why the restrictions matter. If Google can't be reached, the app falls back to Esri. The map shows the attribution Google returns for each view and a "Google" wordmark; check Google's Map Tiles API policies for the exact logo requirement before public launch. This option has not been tested with a real key yet. Google's terms cover displaying the imagery in a map like this; they do not cover saving or redistributing it.
+The key is visible to anyone who opens the site, which is normal for map keys and is why the restrictions matter. If Google can't be reached, the app falls back to Esri and the map caption says why. The map shows the attribution Google returns for each view and a "Google" wordmark; check Google's Map Tiles API policies for the exact logo requirement before public launch. This option has not been tested with a real key yet. Google's terms cover displaying the imagery in a map like this; they do not cover saving or redistributing it.
 
 ## Example data
 
