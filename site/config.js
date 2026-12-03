@@ -13,6 +13,11 @@ window.VD_CONFIG = {
   // ?imagery=google to the address, e.g. http://localhost:8765/?imagery=esri#/map
   imagery: "google",
 
+  // Colour theme: "auto" follows each visitor's device setting; "light" or
+  // "dark" sets the default. Visitors can switch with the button in the header,
+  // and their choice is remembered in their browser.
+  theme: "auto",
+
   // Google Maps Platform API key with the Map Tiles API enabled. Restrict it to
   // this site's address (HTTP referrer) and to the Map Tiles API, and set a quota.
   googleMapsApiKey: "",

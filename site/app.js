@@ -9,6 +9,7 @@
  *   #/type/<id>      one dictionary entry: definition, visual cues, live map, examples
  *   #/example/<id>   one example: full interactive map and details
  *   #/add            add a new example: frame it on the map, fill in details, submit
+ *   #/add?edit=<id>  propose changes to an existing example (same form, prefilled)
  *   #/about          how to use and contribute
  */
 (function () {
@@ -65,6 +66,8 @@
     cats: new Set(),
     country: "",
     tracker: "",
+    mapType: "",
+    mapContinent: "",
     sort: "type",
     filtersOpen: !window.matchMedia("(max-width: 860px)").matches,
     labels: false,
@@ -134,7 +137,7 @@
   function googleCredit(m, layer) {
     let current = "", timer = null;
     const logo = L.control({ position: "bottomleft" });
-    logo.onAdd = () => { const d = L.DomUtil.create("div", "google-logo"); d.textContent = "Google"; return d; };
+    logo.onAdd = () => { const d = L.DomUtil.create("div", "google-logo"); d.textContent = "Google Maps"; return d; };
     logo.addTo(m);
     const refresh = () => {
       const b = m.getBounds();
@@ -501,7 +504,7 @@
             ${row("Tags", esc(ex.tags.join(", ")))}
             ${row("Contributor", esc(ex.contributor))}
           </dl>
-          <div class="links">${externalLinks(ex)}</div>
+          <div class="links"><a class="edit-link" href="#/add?edit=${encodeURIComponent(ex.id)}">✎ Edit this example</a>${externalLinks(ex)}</div>
           ${t.gem_trackers.length ? `<div class="trackers"><h3>Tracked by Global Energy Monitor</h3>${trackerLinks(t)}</div>` : ""}
         </div>
       </div>
@@ -523,25 +526,113 @@
       }));
   }
 
+  // Continent of each country in the examples. A country missing here is listed under "Other".
+  const CONTINENTS = {
+    Africa: ["Algeria", "Kenya", "Libya", "Nigeria", "South Africa"],
+    Asia: ["Azerbaijan", "Bangladesh", "Cambodia", "China", "India", "Indonesia", "Iran", "Iraq", "Israel", "Japan",
+      "Kazakhstan", "Kuwait", "Russia", "Saudi Arabia", "South Korea", "Taiwan", "Thailand", "Turkmenistan", "Türkiye",
+      "United Arab Emirates"],
+    Europe: ["Germany", "Iceland", "Italy", "Netherlands", "Poland", "Romania", "Spain", "Sweden", "Ukraine", "United Kingdom"],
+    "North America": ["Canada", "Mexico", "Puerto Rico", "United States"],
+    "South America": ["Brazil", "Venezuela"],
+    Oceania: ["Australia"],
+  };
+  const continentOf = {};
+  Object.keys(CONTINENTS).forEach((k) => CONTINENTS[k].forEach((c) => (continentOf[c] = k)));
+  const continent = (country) => continentOf[country] || "Other";
+
+  // The map shares the category and country filters with Browse, and adds type and continent filters.
   function viewMap() {
     const d = state.data;
-    const list = d.examples.filter((ex) => !state.query || matches(exampleText(ex), state.query));
+    const base = d.examples.filter((ex) => !state.query || matches(exampleText(ex), state.query));
+    const catOf = (ex) => state.typeById[ex.type].category;
+    const catCount = {};
+    base.forEach((ex) => { catCount[catOf(ex)] = (catCount[catOf(ex)] || 0) + 1; });
+    const cats = d.categories.filter((c) => catCount[c.id]);
+
     main.innerHTML = `
       <h1>Map of examples</h1>
-      <p class="lede">${plural(list.length, "example")}, coloured by category. Click a point to open it.</p>
-      <div id="worldmap" class="worldmap"></div>
-      <div class="legend">${d.categories.map((c) => `<span><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</span>`).join("")}</div>`;
+      <p class="lede">Pick one or more categories to show only those. Click a point to open its example.</p>
+      <div class="map-filters">
+        <div class="cat-toggles" role="group" aria-label="Show categories">
+          <button type="button" class="cat-toggle" data-all>All categories</button>
+          ${cats.map((c) => `<button type="button" class="cat-toggle" data-cat="${esc(c.id)}">
+            <span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}<span class="count">${catCount[c.id]}</span></button>`).join("")}
+        </div>
+        <div class="map-selects">
+          <label>Type <select id="m-type"></select></label>
+          <label>Continent <select id="m-continent"></select></label>
+          <label>Country <select id="m-country"></select></label>
+          <span id="m-count" class="map-count" aria-live="polite"></span>
+        </div>
+      </div>
+      <div id="worldmap" class="worldmap"></div>`;
+
     const m = L.map("worldmap", { worldCopyJump: true }).setView([25, 10], 2);
     addImagery(m);
-    const pts = list.map((ex) => {
-      const t = state.typeById[ex.type];
-      const c = state.catById[t.category];
-      return L.circleMarker([ex.lat, ex.lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: c.color, fillOpacity: 0.95 })
-        .addTo(m)
-        .bindTooltip(`<strong>${esc(ex.title)}</strong><br>${esc(t.name)}`)
-        .on("click", () => { location.hash = "#/example/" + ex.id; });
-    });
-    if (pts.length) m.fitBounds(L.featureGroup(pts).getBounds().pad(0.1), { maxZoom: 6 });
+    const layer = L.featureGroup().addTo(m);
+    const typeSel = main.querySelector("#m-type");
+    const countrySel = main.querySelector("#m-country");
+    const continentSel = main.querySelector("#m-continent");
+    const inCats = (ex) => !state.cats.size || state.cats.has(catOf(ex));
+    // Each option shows how many examples it holds, e.g. "Poland (10)".
+    const options = (values, current, allLabel, labelOf, countOf) =>
+      `<option value="">${allLabel}</option>` +
+      values.map((v) => `<option value="${esc(v)}" ${v === current ? "selected" : ""}>${esc(labelOf(v))} (${countOf(v)})</option>`).join("");
+    const tally = (list, key) => { const n = {}; list.forEach((ex) => { const k = key(ex); n[k] = (n[k] || 0) + 1; }); return n; };
+
+    function update(fit) {
+      // Each list offers only what the filters before it leave: categories → type → continent → country.
+      const inCatList = base.filter(inCats);
+      const typeN = tally(inCatList, (ex) => ex.type);
+      const typeIds = Object.keys(typeN).sort((a, b) => state.typeById[a].name.localeCompare(state.typeById[b].name));
+      if (!typeIds.includes(state.mapType)) state.mapType = "";
+      typeSel.innerHTML = options(typeIds, state.mapType, "All types", (id) => state.typeById[id].name, (id) => typeN[id]);
+
+      const byType = inCatList.filter((ex) => !state.mapType || ex.type === state.mapType);
+      const contN = tally(byType, (ex) => continent(ex.country));
+      const conts = Object.keys(contN).sort((a, b) => (a === "Other") - (b === "Other") || a.localeCompare(b));
+      // Picking a country on Browse should still work here: adopt its continent.
+      if (state.country && !state.mapContinent) state.mapContinent = continent(state.country);
+      if (!conts.includes(state.mapContinent)) state.mapContinent = "";
+      continentSel.innerHTML = options(conts, state.mapContinent, "All continents", (c) => c, (c) => contN[c]);
+
+      const byCont = byType.filter((ex) => !state.mapContinent || continent(ex.country) === state.mapContinent);
+      const countryN = tally(byCont.filter((ex) => ex.country), (ex) => ex.country);
+      const countries = Object.keys(countryN).sort();
+      if (!countries.includes(state.country)) state.country = "";
+      countrySel.innerHTML = options(countries, state.country, "All countries", (c) => c, (c) => countryN[c]);
+      const shown = byCont.filter((ex) => !state.country || ex.country === state.country);
+
+      main.querySelectorAll("[data-cat]").forEach((b) => b.setAttribute("aria-pressed", state.cats.has(b.dataset.cat)));
+      main.querySelector("[data-all]").setAttribute("aria-pressed", !state.cats.size);
+      main.querySelector(".cat-toggles").classList.toggle("filtered", state.cats.size > 0);
+      main.querySelector("#m-count").textContent = shown.length === base.length
+        ? plural(base.length, "example") : `${shown.length} of ${plural(base.length, "example")} shown`;
+
+      layer.clearLayers();
+      shown.forEach((ex) => {
+        const t = state.typeById[ex.type];
+        const c = state.catById[t.category];
+        L.circleMarker([ex.lat, ex.lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: c.color, fillOpacity: 0.95 })
+          .bindTooltip(`<strong>${esc(ex.title)}</strong><br>${esc(t.name)}`)
+          .on("click", () => { location.hash = "#/example/" + ex.id; })
+          .addTo(layer);
+      });
+      if (fit && shown.length) m.fitBounds(layer.getBounds().pad(0.1), { maxZoom: shown.length === 1 ? 14 : 8 });
+    }
+
+    main.querySelectorAll("[data-cat]").forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.cat;
+      state.cats.has(id) ? state.cats.delete(id) : state.cats.add(id);
+      update(true);
+    }));
+    main.querySelector("[data-all]").addEventListener("click", () => { state.cats.clear(); update(true); });
+    typeSel.addEventListener("change", () => { state.mapType = typeSel.value; update(true); });
+    continentSel.addEventListener("change", () => { state.mapContinent = continentSel.value; state.country = ""; update(true); });
+    countrySel.addEventListener("change", () => { state.country = countrySel.value; update(true); });
+
+    update(true);
     maps.push(m);
   }
 
@@ -576,7 +667,12 @@
   function viewAdd() {
     const d = state.data;
     const params = new URLSearchParams(location.hash.split("?")[1] || "");
-    const preType = params.get("type") || "";
+    // Edit mode (#/add?edit=<id>): the same form, filled in from an existing
+    // example, submitted as an edit that replaces its row when approved.
+    const editId = params.get("edit") || "";
+    const orig = editId ? state.exById[editId] : null;
+    if (editId && !orig) return notFound();
+    const preType = orig ? orig.type : params.get("type") || "";
     const list = () => JSON.parse(store.get("vd-draft-list", "[]"));
     const typeOptions = d.categories.map((c) => `<optgroup label="${esc(c.name)}">${
       d.types.filter((t) => t.category === c.id).sort((a, b) => a.name.localeCompare(b.name))
@@ -584,8 +680,12 @@
     }</optgroup>`).join("");
 
     main.innerHTML = `
+      ${orig ? `
+      <div class="crumbs"><a href="#/example/${encodeURIComponent(orig.id)}">← Back to the example</a></div>
+      <h1>Edit an example</h1>
+      <p class="lede">Change the details or reframe the map, then submit. Only the fields you change are listed for review. A maintainer approves each edit before it appears. ID <code>${esc(orig.id)}</code> stays the same.</p>` : `
       <h1>Add an example</h1>
-      <p class="lede">Frame the site in the crosshair, choose its type, fill in the details, then submit it. A maintainer reviews each submission before it appears.</p>
+      <p class="lede">Frame the site in the crosshair, choose its type, fill in the details, then submit it. A maintainer reviews each submission before it appears.</p>`}
       <div class="add-layout">
         <div>
           <form id="goto" class="goto">
@@ -623,11 +723,18 @@
             <label>Tags<input name="tags" placeholder="coastal; under construction"></label>
             <label>Your name or handle<input name="contributor"></label>
           </div>
+          ${orig ? `
+          <div class="two">
+            <label>Source feature ID<input name="source_id"></label>
+            <label>Source date<input name="source_date" placeholder="2024-06"></label>
+          </div>
+          <label>Coordinates precision<select name="coordinates_precision"><option value="">Not recorded</option><option value="estimated">Estimated</option><option value="extracted">Extracted</option><option value="reported">Reported</option></select></label>` : ""}
           <label class="check"><input type="checkbox" name="cover"> Use as the cover image for this type</label>
+          ${orig ? `<label>Why the change?<textarea name="reason" rows="2" placeholder="e.g. Moved the frame onto the shaft building; confirmed on current imagery"></textarea></label>` : ""}
           <div class="row-preview"><span>Catalog row</span><code id="csvrow"></code></div>
           <div class="add-actions">
-            <button type="button" id="btn-submit" class="primary">Submit on GitHub</button>
-            <button type="button" id="btn-list">Add to my list</button>
+            <button type="button" id="btn-submit" class="primary">${orig ? "Submit edit on GitHub" : "Submit on GitHub"}</button>
+            ${orig ? "" : `<button type="button" id="btn-list">Add to my list</button>`}
             <button type="button" id="btn-copy">Copy row</button>
           </div>
           <p id="add-msg" class="hint"></p>
@@ -637,8 +744,9 @@
 
     const form = main.querySelector("#addform");
     const f = (name) => form.elements[name];
-    f("contributor").value = store.get("vd-contributor", "");
-    const start = parseLocation(params.get("at") || "") || { lat: 25, lon: 10, zoom: 2 };
+    if (!orig) f("contributor").value = store.get("vd-contributor", "");
+    const start = orig ? { lat: orig.lat, lon: orig.lon, zoom: orig.zoom }
+      : parseLocation(params.get("at") || "") || { lat: 25, lon: 10, zoom: 2 };
     const m = L.map("addmap", { scrollWheelZoom: true }).setView([start.lat, start.lon], start.zoom || 15);
     addImagery(m);
     L.control.scale({ imperial: false }).addTo(m);
@@ -646,6 +754,21 @@
     m.on("click", (e) => m.panTo(e.latlng));
 
     const touched = new Set();
+    // The example's current row, in catalog.csv's shape, to compare edits against.
+    const origRow = orig && {
+      id: orig.id, title: orig.title, infra_type: orig.type,
+      latitude: orig.lat, longitude: orig.lon, zoom: orig.zoom,
+      country: orig.country, region: orig.region, facility_name: orig.facility_name, gem_id: orig.gem_id,
+      reference_url: orig.reference_url, description: orig.description, cover: orig.cover ? "yes" : "",
+      contributor: orig.contributor, tags: orig.tags.join("; "), status: "published",
+      source_id: orig.source_id, source_date: orig.source_date, imagery_date: orig.imagery_date,
+      coordinates_precision: orig.coordinates_precision, confidence: orig.confidence,
+    };
+    if (orig) {
+      Object.keys(origRow).forEach((k) => { const el = form.elements[k]; if (el && el.type !== "checkbox") el.value = origRow[k]; });
+      f("cover").checked = orig.cover;
+      touched.add("country"); touched.add("region"); // keep the recorded country and region
+    }
     form.addEventListener("input", (e) => { touched.add(e.target.name); update(); });
     f("infra_type").addEventListener("change", () => {
       const t = state.typeById[f("infra_type").value];
@@ -657,13 +780,17 @@
 
     function view() {
       const c = m.getCenter().wrap();
+      // An unmoved edit keeps the example's recorded coordinates exactly.
+      if (orig && m.getZoom() === orig.zoom && Math.abs(c.lat - orig.lat) < 1e-6 && Math.abs(c.lng - orig.lon) < 1e-6)
+        return { lat: orig.lat, lon: orig.lon, zoom: orig.zoom };
       return { lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5), zoom: m.getZoom() };
     }
+    const val = (name) => (f(name) ? f(name).value.trim() : "");
     function row() {
       const v = view();
       const type = f("infra_type").value;
       return {
-        id: type ? nextId(type) : "",
+        id: orig ? orig.id : type ? nextId(type) : "",
         title: f("title").value.trim(),
         infra_type: type,
         latitude: v.lat, longitude: v.lon, zoom: v.zoom,
@@ -677,9 +804,9 @@
         contributor: f("contributor").value.trim(),
         tags: f("tags").value.trim(),
         status: "published",
-        source_id: "", source_date: "",
+        source_id: val("source_id"), source_date: val("source_date"),
         imagery_date: f("imagery_date").value.trim(),
-        coordinates_precision: "",
+        coordinates_precision: val("coordinates_precision"),
         confidence: f("confidence").value,
       };
     }
@@ -756,7 +883,7 @@
       navigator.clipboard.writeText(toCsv(r)).then(() => say("Copied. Paste it as a new line at the end of data/catalog.csv.", true));
     });
 
-    main.querySelector("#btn-list").addEventListener("click", () => {
+    if (!orig) main.querySelector("#btn-list").addEventListener("click", () => {
       const r = row();
       const p = problems(r);
       if (p.length) return say("Before adding: " + p.join(", ") + ".");
@@ -772,9 +899,44 @@
       const r = row();
       const p = problems(r);
       if (p.length) return say("Before submitting: " + p.join(", ") + ".");
+      if (orig) return openEditIssue(r);
       store.set("vd-contributor", r.contributor);
       openIssue([r]);
     });
+
+    // Fields that differ from the example's current row: [column, before, after].
+    function changes(r) {
+      return CSV_COLUMNS.filter((k) => String(origRow[k] ?? "") !== String(r[k] ?? ""))
+        .map((k) => [k, origRow[k], r[k]]);
+    }
+    function openEditIssue(r) {
+      const diff = changes(r);
+      if (!diff.length) return say("Nothing has changed yet. Edit a field or reframe the map first.");
+      const cell = (v) => (String(v ?? "") === "" ? "_(blank)_" : String(v).replace(/\|/g, "\\|").replace(/\s+/g, " "));
+      const reason = val("reason");
+      const body = [
+        "Submitted from the visual dictionary's **Edit this example** button.",
+        "<!-- edit-example -->",
+        "",
+        `Example \`${r.id}\`: **${origRow.title}**`,
+        "",
+        "| Field | Before | After |",
+        "|---|---|---|",
+        diff.map(([k, a, b]) => `| ${k} | ${cell(a)} | ${cell(b)} |`).join("\n"),
+        "",
+        reason ? "**Why:** " + reason + "\n" : "",
+        "A maintainer reviews the change, then adds the `approved` label to update the catalog automatically.",
+        "",
+        "```csv",
+        CSV_COLUMNS.join(","),
+        toCsv(r),
+        "```",
+      ].join("\n");
+      const title = `Edit example: ${origRow.title}`;
+      const url = `https://github.com/${REPO}/issues/new?labels=edit-example&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      window.open(url, "_blank", "noopener");
+      say(`GitHub opened in a new tab with ${plural(diff.length, "change")}. Check the issue and press “Create” to send it.`, true);
+    }
 
     function openIssue(rows) {
       const title = rows.length === 1 ? `New example: ${rows[0].title}` : `New examples: ${rows.length} locations`;
@@ -832,7 +994,7 @@
       });
     }
     f("infra_type").dispatchEvent(new Event("change")); // show cues for a preselected type
-    renderList();
+    if (!orig) renderList();
   }
 
   function viewAbout() {
@@ -903,6 +1065,26 @@
     render();
     if (changedPage && !location.hash.split("#")[2]) window.scrollTo(0, 0);
   });
+
+  // ---------- light / dark theme ----------
+  // index.html applies the saved choice (or theme in config.js) before the page
+  // draws; with neither, the site follows the device's light/dark setting.
+  const themeBtn = document.getElementById("theme-toggle");
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const currentTheme = () => document.documentElement.dataset.theme || (darkQuery.matches ? "dark" : "light");
+  function labelThemeButton() {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    themeBtn.textContent = next === "dark" ? "☾ Dark" : "☀ Light";
+    themeBtn.title = themeBtn.ariaLabel = "Switch to " + next + " theme";
+  }
+  themeBtn.addEventListener("click", () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("vd-theme", next); } catch (e) { /* private mode: still switches */ }
+    labelThemeButton();
+  });
+  darkQuery.addEventListener("change", labelThemeButton);
+  labelThemeButton();
 
   search.addEventListener("input", () => {
     state.query = search.value.trim();

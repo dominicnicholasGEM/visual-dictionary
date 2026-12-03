@@ -18,10 +18,12 @@ A searchable visual dictionary that helps researchers recognise energy infrastru
 | **Browse** | Example cards, each with a live satellite "cover". Filter by category, country or GEM tracker, search, and sort. |
 | **A–Z index** | Every type alphabetically, with a letter jump bar. Types without examples are greyed out, so gaps are visible. |
 | **By category** | Types grouped by sector, each tile showing its cover example. |
-| **Map** | All examples on one world map, coloured by category. |
+| **Map** | All examples on one world map, coloured by category. Click categories to show only those, then narrow by type, continent and country; each choice shows its count and the map zooms to it. |
 | **Type page** | The dictionary entry, with a large interactive map of its cover example and every example below it. |
 | **Example page** | A full interactive map with scale bar, reset button and optional place labels; details; links to the GEM.wiki page, Google Maps, Google Earth and OpenStreetMap. |
 | **+ Add** | Frame a site on the map, fill in a short form and submit it (see below). |
+
+The site follows each visitor's light or dark device setting. The **Dark / Light** button in the header switches it, and the browser remembers the choice. To change the default for everyone, set `theme` in `site/config.js` to `"light"` or `"dark"` (`"auto"` follows the device).
 
 ## What this copy adds
 
@@ -31,7 +33,7 @@ A searchable visual dictionary that helps researchers recognise energy infrastru
 - **New example fields** in `data/catalog.csv`: `source_id` (the feature ID in the source dataset), `source_date`, `imagery_date`, `coordinates_precision` and `confidence`. Examples whose description says "possible" or similar are marked `uncertain` and show a badge.
 - **Not yet checked on Esri imagery.** The imported examples were identified on Google Earth Pro, sometimes on older imagery. They are tagged `needs imagery check` until someone confirms the feature is visible on the Esri imagery shown here. `imagery_date` is blank for the same reason.
 
-Before the **+ Add** page can submit to this repository, set `repo` in `site/config.js` and create the `new-example` and `approved` labels.
+Before the **+ Add** page can submit to this repository, set `repo` in `site/config.js` and create the `new-example`, `edit-example` and `approved` labels.
 
 ## Adding examples (no coding)
 
@@ -43,6 +45,15 @@ Before the **+ Add** page can submit to this repository, set `repo` in `site/con
 
 People without a GitHub account can use **Download CSV** and email the file to a maintainer.
 
+## Editing an example
+
+1. On the example's page, press **✎ Edit this example**. The same form opens with the example's details and map view filled in, plus its source ID, source date and coordinate precision.
+2. Change any fields or reframe the map, and say why in **Why the change?**.
+3. Press **Submit edit on GitHub**, then *Create*. The issue lists each changed field before and after, and is labelled `edit-example`.
+4. A maintainer adds the **`approved`** label. The same GitHub Action replaces that example's row in `data/catalog.csv` (its id stays the same), checks it, redeploys the site and closes the issue.
+
+To edit directly instead, change the row in `data/catalog.csv` and run `python3 scripts/build.py`.
+
 ## How it's organised
 
 ```
@@ -53,12 +64,12 @@ data/
   catalog.csv        example locations: one row per example
 scripts/
   build.py           validates the CSVs and writes site/data/catalog.json (standard library only)
-  ingest_issue.py    adds rows from an approved GitHub issue to catalog.csv
+  ingest_issue.py    adds or edits rows from an approved GitHub issue
   import_cmm_dictionary.py  one-off import of GEM's coal mine methane sources dictionary (needs openpyxl)
 site/                the web app: index.html, config.js (settings), app.js, style.css
 .github/workflows/
   pages.yml          checks the data and publishes the site on every push to main
-  add-example.yml    turns approved "new example" issues into catalog rows
+  add-example.yml    applies approved "new" and "edit" example issues
 ```
 
 ## Quick start
@@ -85,7 +96,7 @@ To set up Google:
 2. Create an API key for the site. Restrict it to the Map Tiles API and to this site's address as an HTTP referrer (add `http://localhost:8765/*` for local previews). Set a daily quota.
 3. Paste the key into `googleMapsApiKey` in `site/config.js`.
 
-The key is visible to anyone who opens the site, which is normal for map keys and is why the restrictions matter. If Google can't be reached, the app falls back to Esri and the map caption says why. The map shows the attribution Google returns for each view and a "Google" wordmark; check Google's Map Tiles API policies for the exact logo requirement before public launch. This option has not been tested with a real key yet. Google's terms cover displaying the imagery in a map like this; they do not cover saving or redistributing it.
+The key is visible to anyone who opens the site, which is normal for map keys and is why the restrictions matter. If Google can't be reached, the app falls back to Esri and the map caption says why. The map shows the attribution Google returns for each view and the text "Google Maps", which Google's [Map Tiles API policies](https://developers.google.com/maps/documentation/tile/policies) accept where the logo doesn't fit. This option has not been tested with a real key yet. Google's policies allow the imagery for displaying maps only: not saving or bulk downloading it, image analysis, object detection, or tracing features from it.
 
 ## Example data
 

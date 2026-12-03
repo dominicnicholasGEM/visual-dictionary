@@ -7,6 +7,15 @@
   <meta name="description" content="A searchable visual dictionary of energy and other infrastructure as seen in satellite imagery.">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script>
+    /* Apply the chosen theme before the page draws, so it doesn't flash. */
+    (function () {
+      var t = (window.VD_CONFIG || {}).theme;
+      try { t = localStorage.getItem("vd-theme") || t; } catch (e) {}
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    })();
+  </script>
 </head>
 <body>
   <header class="site-header">
@@ -30,6 +39,7 @@
         <span class="visually-hidden">Search</span>
         <input id="search" type="search" placeholder="Search: jetty, LNG, Poland…" autocomplete="off">
       </label>
+      <button id="theme-toggle" class="theme-toggle" type="button"></button>
     </div>
   </header>
 
@@ -46,7 +56,6 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

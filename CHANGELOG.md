@@ -2,6 +2,26 @@
 
 Newest entries first.
 
+## 2026-12-03 · main
+Added an **Edit this example** button to example pages. It opens the Add form filled in with the example's details and map view, and submits a GitHub issue (labelled `edit-example`) that lists each changed field. When approved, the workflow replaces that row in `data/catalog.csv` in place, keeping its id.
+- Files: `site/app.js`, `site/style.css`, `scripts/ingest_issue.py`, `.github/workflows/add-example.yml`, `README.md`, `CHANGELOG.md`
+
+## 2026-12-03 · main
+Added a Dark / Light button to the header. The site already followed the device's dark mode; now visitors can choose, and the browser remembers it. A new `theme` setting in `site/config.js` ("auto", "light" or "dark") sets the default. Badge and hint colours now also adapt to dark mode.
+- Files: `site/index.html`, `site/app.js`, `site/style.css`, `site/config.js`, `README.md`, `CHANGELOG.md`
+
+## 2026-12-03 · main
+Added a continent filter to the Map page, between type and country, and a count beside every type, continent and country choice. Picking one zooms the map to its examples. Countries are grouped into continents by a small list in `site/app.js`; transcontinental countries are placed where their examples are (Russia, Türkiye and Azerbaijan under Asia).
+- Files: `site/app.js`, `README.md`, `CHANGELOG.md`
+
+## 2026-12-03 · main
+Made the Map page filterable: click one or more categories to show only those (e.g. coal mine components), then narrow by type and country. The map zooms to what is shown. Category and country choices are shared with Browse.
+- Files: `site/app.js`, `site/style.css`, `README.md`, `CHANGELOG.md`
+
+## 2026-12-02 · main
+Changed the attribution on Google imagery maps from "Google" to "Google Maps", the text Google's Map Tiles API policies accept in place of the logo. Noted in the README that the policies allow the imagery for map display only.
+- Files: `site/app.js`, `site/style.css`, `README.md`, `CHANGELOG.md`
+
 ## 2026-12-02 · main
 Moved site settings into a new `site/config.js` and made the imagery provider an explicit option (`imagery: "google"` or `"esri"`), now set to Google. Without a key, or if Google fails, the site shows Esri and the map caption says why. `?imagery=esri|google` in the address overrides the setting for comparing providers.
 - Files: `site/config.js`, `site/app.js`, `site/index.html`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`

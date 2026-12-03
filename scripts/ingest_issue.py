@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Append example rows from a GitHub issue to data/catalog.csv.
+"""Add or edit example rows in data/catalog.csv from a GitHub issue.
 
 Used by .github/workflows/add-example.yml when a maintainer adds the
-`approved` label to an issue created from the app's "Add an example" page.
+`approved` label to an issue created from the app's "Add an example" page
+or an example's "Edit this example" button.
 
-Reads the issue body (env ISSUE_BODY), takes the first ```csv block, checks
-the header, gives each row a free id if its id is already taken, and appends
-the rows, and adds an entry at the top of CHANGELOG.md (env ISSUE_NUMBER and
-BRANCH name the issue and branch). Prints a short Markdown report and writes it to $GITHUB_OUTPUT as
-`report`. Exits 1 if nothing could be added.
+Reads the issue body (env ISSUE_BODY) and takes the first ```csv block.
+- New examples: checks the header, gives each row a free id if its id is
+  already taken, and appends the rows.
+- Edits (the body contains EDIT_MARKER): replaces the row with the same id,
+  in place. Fails if that id isn't in the catalog.
+Then adds an entry at the top of CHANGELOG.md (env ISSUE_NUMBER and BRANCH
+name the issue and branch). Prints a short Markdown report and writes it to
+$GITHUB_OUTPUT as `report`. Exits 1 if nothing could be changed.
 """
 import csv
 import datetime
@@ -21,9 +25,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "catalog.csv"
 CHANGELOG = ROOT / "CHANGELOG.md"
+EDIT_MARKER = "<!-- edit-example -->"
 
 
-def add_changelog_entry(added):
+def add_changelog_entry(added, edit=False):
     """Insert an entry at the top of CHANGELOG.md (below its header)."""
     if not CHANGELOG.exists():
         return
@@ -43,9 +48,9 @@ def add_changelog_entry(added):
     source = "approved submission #{}".format(number) if number else "an approved submission"
     entry = (
         "## {} · {}\n"
-        "Added {} from {}, committed automatically by the approval workflow.\n"
+        "{} {} from {}, committed automatically by the approval workflow.\n"
         "- Files: `data/catalog.csv`, `CHANGELOG.md`\n\n"
-    ).format(today, branch, names, source)
+    ).format(today, branch, "Edited" if edit else "Added", names, source)
     text = CHANGELOG.read_text(encoding="utf-8")
     i = text.find("\n## ")
     text = text + "\n" + entry if i == -1 else text[: i + 1] + entry + text[i + 1:]
@@ -82,6 +87,9 @@ def main():
         output("Unknown columns in the submission: {}. Nothing was added.".format(", ".join(sorted(unknown))))
         return 1
 
+    if EDIT_MARKER in body:
+        return apply_edits(incoming, columns, existing)
+
     added = []
     for r in incoming:
         row = {c: (r.get(c) or "").strip() for c in columns}
@@ -104,6 +112,34 @@ def main():
     lines = ["Added {} example(s) to `data/catalog.csv`:".format(len(added))]
     lines += ["- `{}`: {} ({})".format(r["id"], r["title"], r["infra_type"]) for r in added]
     output("\n".join(lines))
+    return 0
+
+
+def apply_edits(incoming, columns, existing):
+    """Replace existing rows, matched by id, keeping their place in the file."""
+    index = {r["id"]: i for i, r in enumerate(existing)}
+    missing = [r.get("id") or "(no id)" for r in incoming if (r.get("id") or "").strip() not in index]
+    if missing:
+        output("These ids aren't in `data/catalog.csv`, so nothing was changed: {}.".format(", ".join(missing)))
+        return 1
+    lines, edited = [], []
+    for r in incoming:
+        row = {c: (r.get(c) or "").strip() for c in columns}
+        row["status"] = row["status"] or "published"
+        i = index[row["id"]]
+        before = existing[i]
+        changed = [c for c in columns if (before.get(c) or "") != row[c]]
+        existing[i] = row
+        edited.append(row)
+        lines.append("- `{}`: {} ({})".format(row["id"], row["title"], ", ".join(changed) if changed else "no changes"))
+
+    with CATALOG.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=columns, lineterminator="\n")
+        w.writeheader()
+        w.writerows(existing)
+
+    add_changelog_entry(edited, edit=True)
+    output("\n".join(["Edited {} example(s) in `data/catalog.csv`:".format(len(edited))] + lines))
     return 0
 
 

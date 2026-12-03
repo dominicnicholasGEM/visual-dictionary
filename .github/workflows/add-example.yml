@@ -1,8 +1,10 @@
 name: Add approved examples
 
 # When a maintainer adds the `approved` label to an issue created from the
-# app's "Add an example" page, append its rows to data/catalog.csv, add a
-# CHANGELOG.md entry, check them, commit, redeploy the site and close the issue.
+# app's "Add an example" page, append its rows to data/catalog.csv; for an
+# issue from an example's "Edit this example" button, replace that example's
+# row instead. Then add a CHANGELOG.md entry, check, commit, redeploy the site
+# and close the issue.
 on:
   issues:
     types: [labeled]
@@ -53,7 +55,7 @@ jobs:
               echo "reason=validation" >> "$GITHUB_OUTPUT"; cat build.log; exit 1
             fi
             git add data/catalog.csv CHANGELOG.md
-            git commit -q -m "Add examples from #$ISSUE_NUMBER"
+            git commit -q -m "Update examples from #$ISSUE_NUMBER"
             if git push -q origin "HEAD:$BRANCH"; then
               { echo "report<<EOF_REPORT"; cat ingest.log; echo "EOF_REPORT"; } >> "$GITHUB_OUTPUT"
               exit 0
@@ -97,7 +99,7 @@ jobs:
               push)
                 echo "The rows were valid, but saving them failed because the catalog kept changing at the same time. Nothing is wrong with the submission: remove and re-add the \`approved\` label to try again." ;;
               *)
-                echo "Something went wrong while adding these examples. The submission may be fine. See the [workflow run]($RUN_URL) for details, then remove and re-add the \`approved\` label to try again." ;;
+                echo "Something went wrong while saving these examples. The submission may be fine. See the [workflow run]($RUN_URL) for details, then remove and re-add the \`approved\` label to try again." ;;
             esac
           } > comment.md
           gh issue comment ${{ github.event.issue.number }} --body-file comment.md

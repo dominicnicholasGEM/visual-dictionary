@@ -9,9 +9,17 @@
   --shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.05);
   --radius: 10px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ok: #2e8b3a;
+  --warn: #c8323c;
+  --badge-bg: #e7ebf0; --badge-text: #33404d;
+  --badge-uncertain-bg: #fdecc8; --badge-uncertain-text: #7a4b00;
+  --badge-high-bg: #d9f0dd; --badge-high-text: #1d5a2a;
+  color-scheme: light;
 }
+/* Dark theme: follows the device setting unless the header toggle (or
+ * theme in config.js) picks one, which sets data-theme on <html>. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #15171a;
     --surface: #1e2125;
     --surface-2: #272b30;
@@ -20,7 +28,29 @@
     --border: #33383e;
     --accent: #6aaee8;
     --shadow: 0 1px 2px rgba(0,0,0,.4);
+    --ok: #6cc77a;
+    --warn: #ff8a92;
+    --badge-bg: #2c333b; --badge-text: #c9d3dd;
+    --badge-uncertain-bg: #4a3a14; --badge-uncertain-text: #f5d48a;
+    --badge-high-bg: #1f3d26; --badge-high-text: #a6dfb1;
+    color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #15171a;
+  --surface: #1e2125;
+  --surface-2: #272b30;
+  --text: #e8e8e6;
+  --muted: #a0a4a8;
+  --border: #33383e;
+  --accent: #6aaee8;
+  --shadow: 0 1px 2px rgba(0,0,0,.4);
+  --ok: #6cc77a;
+  --warn: #ff8a92;
+  --badge-bg: #2c333b; --badge-text: #c9d3dd;
+  --badge-uncertain-bg: #4a3a14; --badge-uncertain-text: #f5d48a;
+  --badge-high-bg: #1f3d26; --badge-high-text: #a6dfb1;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -65,6 +95,11 @@ img { display: block; max-width: 100%; }
 .tabs a:hover { background: var(--surface-2); color: var(--text); }
 .tabs a.active { background: var(--text); color: var(--surface); }
 .search { flex: 1; min-width: 200px; }
+.theme-toggle {
+  font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); white-space: nowrap;
+}
+.theme-toggle:hover { border-color: var(--accent); }
 .search input {
   width: 100%; padding: 8px 12px; font: inherit; font-size: 15px;
   border: 1px solid var(--border); border-radius: 8px;
@@ -197,6 +232,18 @@ h2 { font-size: 20px; margin: 28px 0 10px; }
 .bigmap.no-cover { aspect-ratio: 4 / 3; }
 .map-caption { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
 .worldmap { height: 65vh; min-height: 360px; border-radius: var(--radius); border: 1px solid var(--border); }
+.map-filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.cat-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.cat-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.cat-toggle:hover { border-color: var(--muted); }
+.cat-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cat-toggle[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--surface-2); font-weight: 600; }
+.cat-toggles.filtered .cat-toggle[aria-pressed="false"] { opacity: .6; }
+.cat-toggle .count { color: var(--muted); font-weight: 400; }
+.map-selects { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px; }
+.map-selects select { margin-left: 6px; max-width: 70vw; }
+.map-count { color: var(--muted); margin-left: auto; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
 .legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .reset-view { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; font-size: 18px; background: #fff; color: #333 !important; text-decoration: none; }
@@ -233,8 +280,8 @@ h2 { font-size: 20px; margin: 28px 0 10px; }
 }
 .add-form textarea { resize: vertical; }
 .hint { font-size: 13px; color: var(--muted); margin: 0; }
-.hint.ok { color: #2e8b3a; }
-.hint.warn { color: #c8323c; }
+.hint.ok { color: var(--ok); }
+.hint.warn { color: var(--warn); }
 .row-preview { font-size: 12px; }
 .row-preview span { display: block; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
 .row-preview code { display: block; background: var(--surface-2); padding: 8px; border-radius: 6px; overflow-wrap: anywhere; font-size: 11px; }
@@ -254,6 +301,7 @@ h2 { font-size: 20px; margin: 28px 0 10px; }
 .meta dt { color: var(--muted); }
 .meta dd { margin: 0; overflow-wrap: anywhere; }
 .links { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.links a.edit-link { font-weight: 600; color: var(--text); }
 .links a { font-size: 13px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; background: var(--surface); }
 .prose { max-width: 75ch; }
 .prose code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
@@ -276,10 +324,10 @@ h2 { font-size: 20px; margin: 28px 0 10px; }
 }
 
 /* Component types and example confidence */
-.conf-badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; vertical-align: middle; background: #e7ebf0; color: #33404d; }
-.conf-badge.uncertain { background: #fdecc8; color: #7a4b00; }
-.conf-badge.high { background: #d9f0dd; color: #1d5a2a; }
+.conf-badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; vertical-align: middle; background: var(--badge-bg); color: var(--badge-text); }
+.conf-badge.uncertain { background: var(--badge-uncertain-bg); color: var(--badge-uncertain-text); }
+.conf-badge.high { background: var(--badge-high-bg); color: var(--badge-high-text); }
 .part-of { margin: 0 0 8px; }
 
-/* Google imagery: wordmark shown on every map, as its terms require */
+/* Google imagery: the "Google Maps" text attribution shown on every map, as its policies require */
 .google-logo { font: 600 13px/1 Arial, sans-serif; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.9); margin: 0 0 4px 6px; pointer-events: none; }
