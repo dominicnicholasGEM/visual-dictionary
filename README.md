@@ -67,9 +67,13 @@ scripts/
   ingest_issue.py    adds or edits rows from an approved GitHub issue
   import_cmm_dictionary.py  one-off import of GEM's coal mine methane sources dictionary (needs openpyxl)
   identify.py        the NAIP identifier test (see below; the run step needs the anthropic package)
+  search.py          area search: find candidates in a bounding box, check them with Claude, record reviews
+data/reviews/        review decisions from area searches, one CSV per search
 identifier/          the identifier test's locations (testset.json); its NAIP images are downloaded, not committed
+search/              area search NAIP blocks and images (downloaded, not committed)
 site/                the web app: index.html, config.js (settings), app.js, style.css;
-                     data/identifier/ and identifier/chips/ hold the identifier test's results and small NAIP images
+                     data/identifier/ and identifier/chips/ hold the identifier test's results and small NAIP images;
+                     data/search/ and search/ hold area search results and small NAIP close-ups
 .github/workflows/
   pages.yml          checks the data and publishes the site on every push to main
   add-example.yml    applies approved "new" and "edit" example issues
@@ -123,6 +127,29 @@ python3 scripts/identify.py score                        # print the latest run'
 ```
 
 The run uses Claude Opus 5.5 at effort `high` (`--effort` changes it) and costs roughly $0.03 to $0.08 per location, so a full run of 60 locations is a few dollars. If Opus declines a request for policy reasons, the API retries it on its default fallback model and the run records which model answered. Each run is saved in `site/data/identifier/` with the model, effort, a hash of the dictionary text and the git commit, so runs can be compared after the dictionary changes.
+
+## Area search (NAIP)
+
+Find new examples of a component inside a bounding box, and build up the dictionary as a training set. The loop:
+
+1. **You give an area and a type**, e.g. a box around a mine and `mine-ventilation-shaft`.
+2. **NAIP imagery** for the box is downloaded in 2 km blocks at 0.5 m per pixel, in true colour and in near-infrared. It's free, and public domain.
+3. **A pre-filter with no AI** finds pad-sized patches of bare ground: low NDVI (the near-infrared vegetation index), not dark, wider than a road, 250 to 25,000 m², and compact. Patches surrounded by vegetation are listed first. Known examples inside the box are used to check that the filter catches them.
+4. **Claude checks each candidate.** It sees the dictionary entries for the component types, reference close-ups of known examples taken from this dictionary (outside the box, with examples confirmed by a person first), close-ups of things that are not the target, including candidates rejected in earlier reviews, and the candidate's 200 m close-up and 1 km context view.
+5. **You review** each candidate on the site's **Area search** page: Accept, Reject or Unsure, with an optional note. Accept opens the Add page framed on the find, tagged `found by area search`, so it goes through the usual issue and approval workflow and becomes a new example.
+6. **Download your decisions** from the page and record them with `search.py review`. They're saved in `data/reviews/<name>.csv` and shown on the page for everyone. Rejected finds become "not this" references in the next check, and accepted finds become references once approved, so each round gives Claude more and better examples.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements-search.txt
+.venv/bin/python scripts/search.py find leer --bbox=-80.00,39.29,-79.91,39.345 --title "Leer mine, West Virginia"
+.venv/bin/python scripts/search.py check leer --dry-run   # show the prompt and references; sends nothing
+export ANTHROPIC_API_KEY=...                              # an Anthropic API key
+.venv/bin/python scripts/search.py check leer --limit 10  # try ten candidates
+.venv/bin/python scripts/search.py check leer             # all candidates
+.venv/bin/python scripts/search.py review leer ~/Downloads/leer-review.csv
+```
+
+`find` needs no API key. A 50 km² box takes 40 NAIP downloads, which the slow USGS server takes several minutes to send; they're kept in `search/` (not committed), so running `find` again with other filter settings is quick. Running `find` again renumbers the candidates, and earlier decisions are matched to the new ones by location. `check` costs roughly $0.03 to $0.08 per candidate, with the reference images cached between requests. The search results, with 300 px close-ups, are saved in `site/data/search/` and `site/search/` and committed so the live site can show them.
 
 ## Example data
 

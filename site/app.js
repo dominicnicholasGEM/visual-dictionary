@@ -11,6 +11,7 @@
  *   #/add            add a new example: frame it on the map, fill in details, submit
  *   #/add?edit=<id>  propose changes to an existing example (same form, prefilled)
  *   #/identifier     results of the NAIP identifier test (scripts/identify.py)
+ *   #/area           area search: review candidates found in a bounding box (scripts/search.py)
  *   #/about          how to use and contribute
  */
 (function () {
@@ -674,6 +675,8 @@
     const orig = editId ? state.exById[editId] : null;
     if (editId && !orig) return notFound();
     const preType = orig ? orig.type : params.get("type") || "";
+    // From the Area search page: #/add?type=…&at=lat,lon&z=18&found=<search>/<candidate>&title=…
+    const found = orig ? "" : (params.get("found") || "").replace(/[^a-z0-9/-]/gi, "");
     const list = () => JSON.parse(store.get("vd-draft-list", "[]"));
     const typeOptions = d.categories.map((c) => `<optgroup label="${esc(c.name)}">${
       d.types.filter((t) => t.category === c.id).sort((a, b) => a.name.localeCompare(b.name))
@@ -686,7 +689,8 @@
       <h1>Edit an example</h1>
       <p class="lede">Change the details or reframe the map, then submit. Only the fields you change are listed for review. A maintainer approves each edit before it appears. ID <code>${esc(orig.id)}</code> stays the same.</p>` : `
       <h1>Add an example</h1>
-      <p class="lede">Frame the site in the crosshair, choose its type, fill in the details, then submit it. A maintainer reviews each submission before it appears.</p>`}
+      <p class="lede">Frame the site in the crosshair, choose its type, fill in the details, then submit it. A maintainer reviews each submission before it appears.</p>
+      ${found ? `<p class="found-note">From area search <a href="#/area?s=${esc(found.split("/")[0])}">${esc(found)}</a>. Check the frame on this imagery, adjust the title, then submit it, or press <em>Add to my list</em> to send several finds together.</p>` : ""}`}
       <div class="add-layout">
         <div>
           <form id="goto" class="goto">
@@ -746,9 +750,15 @@
     const form = main.querySelector("#addform");
     const f = (name) => form.elements[name];
     if (!orig) f("contributor").value = store.get("vd-contributor", "");
+    if (found) {
+      f("title").value = params.get("title") || "";
+      f("tags").value = "found by area search";
+      f("description").value = "Found by area search " + found + " on NAIP imagery and confirmed by a reviewer.";
+    }
     const start = orig ? { lat: orig.lat, lon: orig.lon, zoom: orig.zoom }
       : parseLocation(params.get("at") || "") || { lat: 25, lon: 10, zoom: 2 };
-    const m = L.map("addmap", { scrollWheelZoom: true }).setView([start.lat, start.lon], start.zoom || 15);
+    const startZoom = start.zoom || Math.min(19, Math.max(2, +params.get("z") || 15));
+    const m = L.map("addmap", { scrollWheelZoom: true }).setView([start.lat, start.lon], startZoom);
     addImagery(m);
     L.control.scale({ imperial: false }).addTo(m);
     maps.push(m);
@@ -805,7 +815,7 @@
         contributor: f("contributor").value.trim(),
         tags: f("tags").value.trim(),
         status: "published",
-        source_id: val("source_id"), source_date: val("source_date"),
+        source_id: val("source_id") || (found ? "area-search:" + found : ""), source_date: val("source_date"),
         imagery_date: f("imagery_date").value.trim(),
         coordinates_precision: val("coordinates_precision"),
         confidence: f("confidence").value,
@@ -1103,6 +1113,235 @@
     main.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => go(run.run_id, b.dataset.show)));
   }
 
+  // ---------- area search ----------
+  // Candidates that scripts/search.py found inside a bounding box, with Claude's
+  // answers, for a person to accept or reject (data/search/; searches.json lists
+  // them). Decisions stay in this browser until downloaded as a CSV and recorded
+  // with `search.py review`, which saves them in data/reviews/ for later checks.
+  function viewArea() {
+    const params = new URLSearchParams(location.hash.split("?")[1] || "");
+    const stillHere = () => route().view === "area";
+    main.innerHTML = `<h1>Area search</h1><p class="loading">Loading…</p>`;
+    fetch("data/search/searches.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : []))
+      .catch(() => [])
+      .then((list) => {
+        if (!stillHere()) return;
+        if (!list.length) {
+          main.innerHTML = `<h1>Area search</h1>${areaIntro()}
+            <p class="empty">No searches yet. Run <code>.venv/bin/python scripts/search.py find &lt;name&gt; --bbox=…</code> (see the README).</p>`;
+          return;
+        }
+        const pick = list.find((x) => x.name === params.get("s")) || list[0];
+        return fetch("data/search/" + pick.file, { cache: "no-cache" })
+          .then((r) => r.json())
+          .then((s) => { if (stillHere()) renderArea(list, s); });
+      })
+      .catch(() => { if (stillHere()) main.innerHTML = `<h1>Area search</h1><p class="empty">Couldn't load the search.</p>`; });
+  }
+
+  function areaIntro() {
+    return `<p class="lede">Find new examples of a component inside a bounding box. <code>scripts/search.py</code> downloads NAIP aerial imagery for the box (US only, public domain), a simple filter with no AI picks out pad-sized patches of bare ground, and Claude compares each patch with known examples from this dictionary. You decide. Accepted finds go through the Add page and become new examples; rejected ones show the next search what to ignore.</p>`;
+  }
+
+  function renderArea(list, s) {
+    const target = state.typeById[s.target] || { name: s.target };
+    const typeName = (id) => id === "none" ? "Nothing built" : id === "unclear" ? "Unclear" : id === "other" ? "Something else"
+      : (state.typeById[id] || {}).name || id;
+    const key = "vd-review-" + s.name;
+    const local = () => { try { return JSON.parse(store.get(key, "{}")); } catch (e) { return {}; } };
+    const decisionOf = (c, l) => (l[c.id] ? l[c.id].decision : (c.review || {}).decision) || "";
+    const noteOf = (c, l) => (l[c.id] ? l[c.id].note : (c.review || {}).note) || "";
+    const knownAt = {};
+    s.known.forEach((k) => { if (k.found) knownAt[k.nearest_candidate] = k; });
+    const answered = s.candidates.some((c) => c.answer && c.answer.predicted);
+    const isHit = (c) => c.answer && c.answer.predicted === s.target;
+    const rank = { high: 0, medium: 1, low: 2 };
+    const order = (c) => !answered ? 0 : isHit(c) ? rank[c.answer.confidence] ?? 3
+      : c.answer && c.answer.predicted === "unclear" ? 4 : c.answer && c.answer.predicted ? 6 : 5;
+    const cands = s.candidates.map((c, i) => ({ c, i }))
+      .sort((a, b) => order(a.c) - order(b.c) || a.i - b.i).map((x) => x.c);
+    const filters = {
+      likely: { label: "Claude says " + target.name.toLowerCase(), test: isHit, hide: !answered },
+      all: { label: "All", test: () => true },
+      todo: { label: "Not reviewed", test: (c, l) => !decisionOf(c, l) },
+      accepted: { label: "Accepted", test: (c, l) => decisionOf(c, l) === "accepted" },
+      rejected: { label: "Rejected", test: (c, l) => decisionOf(c, l) === "rejected" },
+      unsure: { label: "Unsure", test: (c, l) => decisionOf(c, l) === "unsure" },
+      known: { label: "At a known example", test: (c) => !!knownAt[c.id] },
+    };
+    let show = answered ? "likely" : "all";
+    let limit = 60;
+    const m0 = s.summary;
+    const stat = (value, label, sub) => `<div class="id-stat"><strong>${value}</strong><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
+    const when = (iso) => iso.slice(0, 10);
+
+    main.innerHTML = `
+      <h1>Area search</h1>
+      ${areaIntro()}
+      <div class="id-run">
+        <label>Search <select id="area-pick">${list.map((x) => `<option value="${esc(x.name)}" ${x.name === s.name ? "selected" : ""}>${esc(x.title)} · ${esc(when(x.created))}</option>`).join("")}</select></label>
+        <span class="muted">Looking for <a href="#/type/${esc(s.target)}">${esc(target.name)}</a> · ${s.area_km2} km² · NAIP ${esc(s.naip_date)}${s.check ? ` · checked by ${esc(s.check.model)}, about $${s.check.cost_usd.toFixed(2)}` : " · not yet checked by Claude"}</span>
+      </div>
+      <div class="id-stats">
+        ${stat(m0.candidates, "candidates", "bare patches found by the filter")}
+        ${answered ? stat(m0.target_hits, "Claude says " + esc(target.name.toLowerCase()), `${m0.target_hits_high} with high confidence`)
+          : stat("–", "not checked yet", "run <code>search.py check</code>")}
+        ${stat(`${m0.known_found_by_prefilter}/${m0.known_target}`, "known examples caught", `by the filter${answered ? `; ${m0.known_confirmed_by_claude} confirmed by Claude` : ""}`)}
+        <div class="id-stat" id="area-tally"></div>
+      </div>
+      <div id="areamap" class="worldmap area-map"></div>
+      <p class="map-caption">Dashed box: the search area. White rings: examples already in the dictionary. Dots: candidates (<span class="area-key hit"></span> Claude says ${esc(target.name.toLowerCase())}, <span class="area-key accepted"></span> accepted, <span class="area-key rejected"></span> rejected, <span class="area-key other"></span> other). Click a dot to see its card.</p>
+      <div class="cat-toggles id-filters" id="area-filters"></div>
+      <div class="area-actions">
+        <button type="button" id="area-csv" class="primary">Download my decisions (CSV)</button>
+        <button type="button" id="area-clear">Clear my decisions</button>
+        <span class="hint">Then record them: <code>.venv/bin/python scripts/search.py review ${esc(s.name)} ~/Downloads/${esc(s.name)}-review.csv</code></span>
+      </div>
+      <div class="id-grid area-grid" id="area-grid"></div>
+      <p id="area-more"></p>`;
+
+    // Map: the box, known examples and candidates, on the site's imagery (for people to look at).
+    const m = L.map("areamap", { scrollWheelZoom: false });   // the page scrolls past it to the cards
+    addImagery(m);
+    L.control.scale({ imperial: false }).addTo(m);
+    maps.push(m);
+    const [x0, y0, x1, y1] = s.bbox;
+    L.rectangle([[y0, x0], [y1, x1]], { color: "#fff", weight: 1.5, dashArray: "6 6", fill: false, interactive: false }).addTo(m);
+    m.fitBounds([[y0, x0], [y1, x1]], { padding: [10, 10] });
+    s.known.forEach((k) => L.circleMarker([k.lat, k.lon], { radius: 9, color: "#fff", weight: 2, fill: false })
+      .bindTooltip(`<strong>${esc(k.title)}</strong><br>${esc(typeName(k.type))} (in the dictionary)`)
+      .on("click", () => { location.hash = "#/example/" + k.id; }).addTo(m));
+    const dots = L.featureGroup().addTo(m);
+    const colour = (c, l) => ({ accepted: "#2e9e5b", rejected: "#d64545", unsure: "#e0a100" })[decisionOf(c, l)] || (isHit(c) ? "#8b7fe8" : "#9aa0a6");
+
+    function drawDots() {
+      const l = local();
+      dots.clearLayers();
+      cands.forEach((c) => {
+        L.circleMarker([c.lat, c.lon], { radius: isHit(c) ? 6 : 4, color: "#000", weight: 0.5, fillColor: colour(c, l), fillOpacity: 0.95 })
+          .bindTooltip(`${esc(c.id)} · ${c.area_m2} m²${c.answer && c.answer.predicted ? "<br>Claude: " + esc(typeName(c.answer.predicted)) : ""}`)
+          .on("click", () => focusCard(c))
+          .addTo(dots);
+      });
+    }
+
+    function focusCard(c) {
+      const l = local();
+      if (!filters[show].test(c, l)) { show = "all"; }
+      const idx = cands.filter((x) => filters[show].test(x, l)).indexOf(c);
+      if (idx >= limit) limit = idx + 1;
+      drawCards();
+      const el = main.querySelector(`[data-card="${c.id}"]`);
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); }
+    }
+
+    function card(c, l) {
+      const d = decisionOf(c, l);
+      const a = c.answer || {};
+      const k = knownAt[c.id];
+      const conf = a.confidence === "high" ? "high" : a.confidence === "low" ? "uncertain" : "";
+      const gmaps = `https://www.google.com/maps/@${c.lat},${c.lon},250m/data=!3m1!1e3`;
+      const addUrl = `#/add?type=${encodeURIComponent(s.target)}&at=${c.lat},${c.lon}&z=18&found=${encodeURIComponent(s.name + "/" + c.id)}` +
+        `&title=${encodeURIComponent(target.name + " near " + s.title)}`;
+      return `<article class="id-card area-card ${d}" data-card="${esc(c.id)}">
+        <div class="id-imgs one"><img loading="lazy" src="${esc(c.image)}" alt="NAIP close-up of ${esc(c.id)}, 200 m across"></div>
+        <div class="id-body">
+          <div class="id-head"><strong>${esc(c.id)}</strong>${d ? `<span class="verdict ${d === "accepted" ? "ok" : d === "rejected" ? "miss" : "err"}">${d === "accepted" ? "✓ Accepted" : d === "rejected" ? "✗ Rejected" : "? Unsure"}</span>` : ""}</div>
+          <dl class="meta">
+            <dt>Claude</dt><dd>${a.error ? esc(a.error) : a.predicted ? `<strong>${esc(typeName(a.predicted))}</strong> <span class="conf-badge ${conf}">${esc(a.confidence || "")}</span>` : `<span class="muted">Not checked yet</span>`}</dd>
+            ${a.alternatives && a.alternatives.length ? `<dt>Or</dt><dd>${a.alternatives.map((x) => esc(typeName(x))).join(", ")}</dd>` : ""}
+            <dt>Patch</dt><dd>${c.area_m2.toLocaleString()} m² bare · ${Math.round(100 * c.vegetation_around)}% vegetation around</dd>
+            ${k ? `<dt>Known</dt><dd><a href="#/example/${encodeURIComponent(k.id)}">${esc(k.title)}</a> (${k.distance_m} m away)</dd>` : ""}
+          </dl>
+          ${a.evidence ? `<p class="id-evidence">${esc(a.evidence)}</p>` : ""}
+          <p class="area-links"><a href="#" data-zoom="${esc(c.id)}">Show on the map</a> · <a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a></p>
+          <input class="area-note" data-note="${esc(c.id)}" value="${esc(noteOf(c, l))}" placeholder="Note, e.g. gas well pad" aria-label="Note on ${esc(c.id)}">
+          <div class="area-buttons">
+            ${k ? `<button type="button" class="${d === "accepted" ? "on" : ""}" data-decide="accepted" data-id="${esc(c.id)}" title="It's already in the dictionary: record that the search found it">Confirm</button>`
+              : `<a class="button ${d === "accepted" ? "on" : ""}" href="${addUrl}" data-decide="accepted" data-id="${esc(c.id)}" title="Record it as accepted and open the Add page, framed on it">Accept → add</a>`}
+            <button type="button" class="${d === "rejected" ? "on" : ""}" data-decide="rejected" data-id="${esc(c.id)}">Reject</button>
+            <button type="button" class="${d === "unsure" ? "on" : ""}" data-decide="unsure" data-id="${esc(c.id)}">Unsure</button>
+            ${d ? `<button type="button" class="link" data-decide="" data-id="${esc(c.id)}">Undo</button>` : ""}
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function drawCards() {
+      const l = local();
+      const counts = {};
+      Object.keys(filters).forEach((f) => { counts[f] = cands.filter((c) => filters[f].test(c, l)).length; });
+      main.querySelector("#area-filters").innerHTML = Object.keys(filters).filter((f) => !filters[f].hide).map((f) =>
+        `<button type="button" class="cat-toggle" data-show="${f}" aria-pressed="${f === show}">${esc(filters[f].label)} <span class="count">${counts[f]}</span></button>`).join("");
+      const shown = cands.filter((c) => filters[show].test(c, l));
+      main.querySelector("#area-grid").innerHTML = shown.slice(0, limit).map((c) => card(c, l)).join("") || `<p class="empty">Nothing to show.</p>`;
+      main.querySelector("#area-more").innerHTML = shown.length > limit
+        ? `<button type="button" id="area-more-btn">Show ${Math.min(60, shown.length - limit)} more (${shown.length - limit} left)</button>` : "";
+      main.querySelector("#area-tally").innerHTML = `<strong>${counts.accepted} / ${counts.rejected}</strong><span>accepted / rejected</span><small>${counts.unsure} unsure · ${counts.todo} not reviewed</small>`;
+    }
+
+    function decide(id, decision) {
+      const l = local();
+      const c = cands.find((x) => x.id === id);
+      const note = (main.querySelector(`[data-note="${id}"]`) || {}).value || "";
+      if (decision === "" && !(c.review && c.review.decision)) delete l[id];
+      else l[id] = { decision, note: note.trim(), at: new Date().toISOString().slice(0, 10) };
+      store.set(key, JSON.stringify(l));
+    }
+
+    // These listeners sit on <main>, which outlives this page, so they are removed on leaving it.
+    const onClick = (e) => {
+      const t = e.target.closest("[data-show],[data-decide],[data-zoom],#area-more-btn");
+      if (!t) return;
+      if (t.dataset.show) { show = t.dataset.show; limit = 60; drawCards(); return; }
+      if (t.id === "area-more-btn") { limit += 60; drawCards(); return; }
+      if (t.dataset.zoom) {
+        e.preventDefault();
+        const c = cands.find((x) => x.id === t.dataset.zoom);
+        m.setView([c.lat, c.lon], 17);
+        main.querySelector("#areamap").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      decide(t.dataset.id, t.dataset.decide);
+      if (t.tagName !== "A") { e.preventDefault(); drawCards(); drawDots(); }
+      // Accept on a new find is a link: it also opens the Add page.
+    };
+    const onChange = (e) => {
+      const id = e.target.dataset && e.target.dataset.note;
+      if (!id) return;
+      const l = local();
+      const c = cands.find((x) => x.id === id);
+      const d = decisionOf(c, l);
+      if (d) { l[id] = { decision: d, note: e.target.value.trim(), at: new Date().toISOString().slice(0, 10) }; store.set(key, JSON.stringify(l)); }
+    };
+    main.addEventListener("click", onClick);
+    main.addEventListener("change", onChange);
+    cleanup.push(() => { main.removeEventListener("click", onClick); main.removeEventListener("change", onChange); });
+    main.querySelector("#area-pick").addEventListener("change", (e) => { location.hash = "#/area?s=" + encodeURIComponent(e.target.value); });
+    main.querySelector("#area-csv").addEventListener("click", () => {
+      const l = local();
+      const rows = cands.filter((c) => l[c.id]).map((c) => {
+        const a = c.answer || {};
+        return [s.name, c.id, c.lat, c.lon, l[c.id].decision, l[c.id].note, a.predicted || "", a.confidence || "", l[c.id].at].map(csvCell).join(",");
+      });
+      if (!rows.length) { alert("You haven't made any decisions in this browser yet."); return; }
+      const head = "search,candidate,lat,lon,decision,note,claude_predicted,claude_confidence,reviewed";
+      const blob = new Blob([head + "\n" + rows.join("\n") + "\n"], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = s.name + "-review.csv"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    main.querySelector("#area-clear").addEventListener("click", () => {
+      if (confirm("Clear the decisions you made in this browser for this search? Decisions already recorded with search.py review stay.")) {
+        store.set(key, "{}"); drawCards(); drawDots();
+      }
+    });
+
+    drawDots();
+    drawCards();
+  }
+
   function viewAbout() {
     const d = state.data;
     main.innerHTML = `<div class="prose">
@@ -1118,6 +1357,7 @@
         <li>Each <strong>type page</strong> explains what to look for and shows a live satellite map of an example. Each <strong>example page</strong> has a full interactive map, a scale bar and links to view the site in other tools.</li>
         <li><strong>Add</strong> lets anyone propose a new example: frame it on the map, fill in the details and submit it for review.</li>
         <li><strong>Identifier test</strong> shows how well Claude recognises coal mine components from this dictionary alone, on public-domain NAIP aerial imagery of known US examples.</li>
+        <li><strong>Area search</strong> looks for new examples of a component inside a bounding box on NAIP imagery. You accept or reject each find; accepted finds become new examples, and both kinds help the next search.</li>
       </ul>
       <h2>Facilities and components</h2>
       <p>Most entries describe a whole facility, such as an underground coal mine. Some describe a <strong>component</strong> found inside a facility, such as a ventilation shaft or a methane flare. A component entry links to its parent facility, and a facility page lists its components. The coal mine components and their examples come from Global Energy Monitor's coal mine boundaries and methane sources research (version 1.0.1).</p>
@@ -1160,6 +1400,7 @@
       case "example": viewExample(r.id); break;
       case "add": viewAdd(); break;
       case "identifier": viewIdentifier(); break;
+      case "area": viewArea(); break;
       case "about": viewAbout(); break;
       default: notFound();
     }

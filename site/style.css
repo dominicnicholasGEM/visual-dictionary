@@ -350,6 +350,31 @@ h2 { font-size: 20px; margin: 28px 0 10px; }
 .verdict.miss { color: var(--warn); }
 .verdict.err { color: var(--muted); }
 
+/* Area search */
+.area-map { height: 55vh; min-height: 340px; margin-top: 14px; }
+.area-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; border: 1px solid rgba(0,0,0,.4); }
+.area-key.hit { background: #8b7fe8; }
+.area-key.accepted { background: #2e9e5b; }
+.area-key.rejected { background: #d64545; }
+.area-key.other { background: #9aa0a6; }
+.area-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 14px; }
+.area-actions .hint { font-size: 13px; color: var(--muted); }
+.area-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.id-imgs.one { grid-template-columns: 1fr; }
+.area-card.accepted { border-color: var(--ok); }
+.area-card.rejected { opacity: .7; }
+.area-card.flash { outline: 3px solid var(--accent); outline-offset: 2px; }
+.area-links { font-size: 13px; margin: 6px 0; }
+.area-note { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 5px 8px; margin: 2px 0 8px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+.area-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.area-buttons button, .area-buttons .button, .area-actions button { font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); text-decoration: none; }
+.area-buttons .on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.area-buttons button.link { border: none; background: none; color: var(--accent); padding: 5px 4px; }
+.area-actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.found-note { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 0; padding: 8px 12px; font-size: 14px; max-width: 70ch; }
+
 /* Component types and example confidence */
 .conf-badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; vertical-align: middle; background: var(--badge-bg); color: var(--badge-text); }
 .conf-badge.uncertain { background: var(--badge-uncertain-bg); color: var(--badge-uncertain-text); }

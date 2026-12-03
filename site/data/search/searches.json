@@ -1,0 +1,19 @@
+[
+ {
+  "name": "leer",
+  "title": "Leer mine, West Virginia",
+  "file": "leer.json",
+  "target": "mine-ventilation-shaft",
+  "created": "2026-12-03T22:24:11Z",
+  "area_km2": 47.4,
+  "candidates": 205,
+  "checked": 0,
+  "target_hits": 0,
+  "target_hits_high": 0,
+  "known_target": 5,
+  "known_found_by_prefilter": 3,
+  "known_confirmed_by_claude": null,
+  "accepted": 0,
+  "rejected": 0
+ }
+]

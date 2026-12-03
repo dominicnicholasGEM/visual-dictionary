@@ -3,6 +3,10 @@
 Newest entries first.
 
 ## 2026-12-03 · main
+Added an area search, to find new examples inside a bounding box and grow the dictionary as a training set. `scripts/search.py find` downloads NAIP imagery for the box and picks out isolated, pad-sized patches of bare ground with no AI; `check` asks Claude about each one, with reference images of known examples from the dictionary and of things that aren't the target; `review` records the decisions made on the new **Area search** page. Accepted finds open the Add page, prefilled and tagged `found by area search`; rejected ones become "not this" references for the next check. First run: a 47 km² box around the Leer mine, West Virginia, gave 205 candidates and caught the 3 isolated known shafts (the 2 inside the main mine yard are missed). The Claude check isn't run yet: it needs an API key.
+- Files: `scripts/search.py`, `scripts/requirements-search.txt`, `site/data/search/`, `site/search/leer/`, `site/app.js`, `site/index.html`, `site/style.css`, `.gitignore`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`
+
+## 2026-12-03 · main
 Added a first identifier test. `scripts/identify.py` downloads public-domain NAIP aerial images of the 48 US coal mine component examples plus 12 control points, asks Claude Opus 5.5 to pick the component type at the centre using only the dictionary's descriptions and visual cues, and scores the answers against GEM's labels. A new **Identifier test** page shows each run's scores, both images per location, Claude's answer and its feedback on the cues. NAIP is used because Google's and Esri's terms don't allow image analysis.
 - Files: `scripts/identify.py`, `scripts/requirements-identifier.txt`, `identifier/testset.json`, `site/identifier/chips/`, `site/app.js`, `site/index.html`, `site/style.css`, `.gitignore`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`
 

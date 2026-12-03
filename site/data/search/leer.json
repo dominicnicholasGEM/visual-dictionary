@@ -1,0 +1,1938 @@
+{
+ "name": "leer",
+ "title": "Leer mine, West Virginia",
+ "bbox": [
+  -80.0,
+  39.29,
+  -79.91,
+  39.345
+ ],
+ "target": "mine-ventilation-shaft",
+ "parent": "coal-mine-underground",
+ "created": "2026-12-03T22:24:11Z",
+ "imagery": "USDA NAIP via USGS The National Map (USGSNAIPPlus), public domain",
+ "naip_date": "2022-10-22",
+ "area_km2": 47.4,
+ "prefilter": {
+  "ndvi_bare": 0.06,
+  "max_sat": 0.25,
+  "min_bright": 90,
+  "close_radius_m": 2,
+  "open_radius_m": 4,
+  "min_area_m2": 600,
+  "max_area_m2": 8000,
+  "min_fill": 0.25,
+  "min_vegetation_around": 0.6
+ },
+ "known": [
+  {
+   "id": "mine-ventilation-shaft-0031",
+   "title": "Leer Coal Mine: Sharp bleeder shaft",
+   "type": "mine-ventilation-shaft",
+   "lat": 39.321361,
+   "lon": -79.984039,
+   "nearest_candidate": "c0013",
+   "distance_m": 9,
+   "found": true
+  },
+  {
+   "id": "mine-ventilation-shaft-0032",
+   "title": "Leer Coal Mine: Hardesty intake shaft",
+   "type": "mine-ventilation-shaft",
+   "lat": 39.302813,
+   "lon": -79.974491,
+   "nearest_candidate": "c0032",
+   "distance_m": 7,
+   "found": true
+  },
+  {
+   "id": "mine-ventilation-shaft-0033",
+   "title": "Leer Coal Mine: District 5 bleeder shaft",
+   "type": "mine-ventilation-shaft",
+   "lat": 39.323841,
+   "lon": -79.928869,
+   "nearest_candidate": "c0031",
+   "distance_m": 14,
+   "found": true
+  },
+  {
+   "id": "mine-ventilation-shaft-0034",
+   "title": "Leer Coal Mine: Intake air shaft",
+   "type": "mine-ventilation-shaft",
+   "lat": 39.330698,
+   "lon": -79.964111,
+   "nearest_candidate": "c0161",
+   "distance_m": 460,
+   "found": false
+  },
+  {
+   "id": "mine-ventilation-shaft-0035",
+   "title": "Leer Coal Mine: possible Return air shaft",
+   "type": "mine-ventilation-shaft",
+   "lat": 39.331147,
+   "lon": -79.962803,
+   "nearest_candidate": "c0161",
+   "distance_m": 353,
+   "found": false
+  }
+ ],
+ "candidates": [
+  {
+   "lat": 39.315816,
+   "lon": -79.98649,
+   "area_m2": 610,
+   "fill": 0.6,
+   "vegetation_around": 0.94,
+   "id": "c0001",
+   "image": "search/leer/c0001.jpg"
+  },
+  {
+   "lat": 39.320553,
+   "lon": -79.955057,
+   "area_m2": 990,
+   "fill": 0.38,
+   "vegetation_around": 0.94,
+   "id": "c0002",
+   "image": "search/leer/c0002.jpg"
+  },
+  {
+   "lat": 39.312924,
+   "lon": -79.947775,
+   "area_m2": 910,
+   "fill": 0.36,
+   "vegetation_around": 0.93,
+   "id": "c0003",
+   "image": "search/leer/c0003.jpg"
+  },
+  {
+   "lat": 39.299958,
+   "lon": -79.991426,
+   "area_m2": 1020,
+   "fill": 0.45,
+   "vegetation_around": 0.93,
+   "id": "c0004",
+   "image": "search/leer/c0004.jpg"
+  },
+  {
+   "lat": 39.320279,
+   "lon": -79.976752,
+   "area_m2": 790,
+   "fill": 0.61,
+   "vegetation_around": 0.92,
+   "id": "c0005",
+   "image": "search/leer/c0005.jpg"
+  },
+  {
+   "lat": 39.330129,
+   "lon": -79.940219,
+   "area_m2": 820,
+   "fill": 0.42,
+   "vegetation_around": 0.92,
+   "id": "c0006",
+   "image": "search/leer/c0006.jpg"
+  },
+  {
+   "lat": 39.331377,
+   "lon": -79.923376,
+   "area_m2": 870,
+   "fill": 0.39,
+   "vegetation_around": 0.92,
+   "id": "c0007",
+   "image": "search/leer/c0007.jpg"
+  },
+  {
+   "lat": 39.304446,
+   "lon": -79.992545,
+   "area_m2": 880,
+   "fill": 0.65,
+   "vegetation_around": 0.92,
+   "id": "c0008",
+   "image": "search/leer/c0008.jpg"
+  },
+  {
+   "lat": 39.33662,
+   "lon": -79.941793,
+   "area_m2": 940,
+   "fill": 0.54,
+   "vegetation_around": 0.92,
+   "id": "c0009",
+   "image": "search/leer/c0009.jpg"
+  },
+  {
+   "lat": 39.340342,
+   "lon": -79.962995,
+   "area_m2": 1000,
+   "fill": 0.47,
+   "vegetation_around": 0.92,
+   "id": "c0010",
+   "image": "search/leer/c0010.jpg"
+  },
+  {
+   "lat": 39.294378,
+   "lon": -79.992328,
+   "area_m2": 1140,
+   "fill": 0.31,
+   "vegetation_around": 0.92,
+   "id": "c0011",
+   "image": "search/leer/c0011.jpg"
+  },
+  {
+   "lat": 39.323322,
+   "lon": -79.926962,
+   "area_m2": 1330,
+   "fill": 0.31,
+   "vegetation_around": 0.92,
+   "id": "c0012",
+   "image": "search/leer/c0012.jpg"
+  },
+  {
+   "lat": 39.321293,
+   "lon": -79.983988,
+   "area_m2": 1570,
+   "fill": 0.41,
+   "vegetation_around": 0.92,
+   "id": "c0013",
+   "image": "search/leer/c0013.jpg"
+  },
+  {
+   "lat": 39.342359,
+   "lon": -79.981966,
+   "area_m2": 690,
+   "fill": 0.53,
+   "vegetation_around": 0.91,
+   "id": "c0014",
+   "image": "search/leer/c0014.jpg"
+  },
+  {
+   "lat": 39.290682,
+   "lon": -79.949745,
+   "area_m2": 700,
+   "fill": 0.57,
+   "vegetation_around": 0.91,
+   "id": "c0015",
+   "image": "search/leer/c0015.jpg"
+  },
+  {
+   "lat": 39.323791,
+   "lon": -79.929152,
+   "area_m2": 720,
+   "fill": 0.58,
+   "vegetation_around": 0.91,
+   "id": "c0016",
+   "image": "search/leer/c0016.jpg"
+  },
+  {
+   "lat": 39.309709,
+   "lon": -79.956248,
+   "area_m2": 720,
+   "fill": 0.35,
+   "vegetation_around": 0.91,
+   "id": "c0017",
+   "image": "search/leer/c0017.jpg"
+  },
+  {
+   "lat": 39.339416,
+   "lon": -79.941599,
+   "area_m2": 820,
+   "fill": 0.59,
+   "vegetation_around": 0.91,
+   "id": "c0018",
+   "image": "search/leer/c0018.jpg"
+  },
+  {
+   "lat": 39.342348,
+   "lon": -79.986107,
+   "area_m2": 980,
+   "fill": 0.35,
+   "vegetation_around": 0.91,
+   "id": "c0019",
+   "image": "search/leer/c0019.jpg"
+  },
+  {
+   "lat": 39.307491,
+   "lon": -79.994487,
+   "area_m2": 1180,
+   "fill": 0.27,
+   "vegetation_around": 0.91,
+   "id": "c0020",
+   "image": "search/leer/c0020.jpg"
+  },
+  {
+   "lat": 39.302408,
+   "lon": -79.991958,
+   "area_m2": 1260,
+   "fill": 0.48,
+   "vegetation_around": 0.91,
+   "id": "c0021",
+   "image": "search/leer/c0021.jpg"
+  },
+  {
+   "lat": 39.310513,
+   "lon": -79.959255,
+   "area_m2": 1490,
+   "fill": 0.61,
+   "vegetation_around": 0.91,
+   "id": "c0022",
+   "image": "search/leer/c0022.jpg"
+  },
+  {
+   "lat": 39.339728,
+   "lon": -79.948663,
+   "area_m2": 1760,
+   "fill": 0.47,
+   "vegetation_around": 0.91,
+   "id": "c0023",
+   "image": "search/leer/c0023.jpg"
+  },
+  {
+   "lat": 39.309936,
+   "lon": -79.998357,
+   "area_m2": 670,
+   "fill": 0.52,
+   "vegetation_around": 0.9,
+   "id": "c0024",
+   "image": "search/leer/c0024.jpg"
+  },
+  {
+   "lat": 39.319952,
+   "lon": -79.976273,
+   "area_m2": 680,
+   "fill": 0.5,
+   "vegetation_around": 0.9,
+   "id": "c0025",
+   "image": "search/leer/c0025.jpg"
+  },
+  {
+   "lat": 39.327384,
+   "lon": -79.911048,
+   "area_m2": 720,
+   "fill": 0.34,
+   "vegetation_around": 0.9,
+   "id": "c0026",
+   "image": "search/leer/c0026.jpg"
+  },
+  {
+   "lat": 39.334811,
+   "lon": -79.974328,
+   "area_m2": 760,
+   "fill": 0.46,
+   "vegetation_around": 0.9,
+   "id": "c0027",
+   "image": "search/leer/c0027.jpg"
+  },
+  {
+   "lat": 39.336984,
+   "lon": -79.930928,
+   "area_m2": 860,
+   "fill": 0.51,
+   "vegetation_around": 0.9,
+   "id": "c0028",
+   "image": "search/leer/c0028.jpg"
+  },
+  {
+   "lat": 39.293631,
+   "lon": -79.98739,
+   "area_m2": 890,
+   "fill": 0.45,
+   "vegetation_around": 0.9,
+   "id": "c0029",
+   "image": "search/leer/c0029.jpg"
+  },
+  {
+   "lat": 39.291132,
+   "lon": -79.95642,
+   "area_m2": 930,
+   "fill": 0.48,
+   "vegetation_around": 0.9,
+   "id": "c0030",
+   "image": "search/leer/c0030.jpg"
+  },
+  {
+   "lat": 39.323833,
+   "lon": -79.928705,
+   "area_m2": 1310,
+   "fill": 0.41,
+   "vegetation_around": 0.9,
+   "id": "c0031",
+   "image": "search/leer/c0031.jpg"
+  },
+  {
+   "lat": 39.302876,
+   "lon": -79.974464,
+   "area_m2": 2510,
+   "fill": 0.5,
+   "vegetation_around": 0.9,
+   "id": "c0032",
+   "image": "search/leer/c0032.jpg"
+  },
+  {
+   "lat": 39.306864,
+   "lon": -79.966588,
+   "area_m2": 680,
+   "fill": 0.51,
+   "vegetation_around": 0.89,
+   "id": "c0033",
+   "image": "search/leer/c0033.jpg"
+  },
+  {
+   "lat": 39.29853,
+   "lon": -79.994631,
+   "area_m2": 680,
+   "fill": 0.61,
+   "vegetation_around": 0.89,
+   "id": "c0034",
+   "image": "search/leer/c0034.jpg"
+  },
+  {
+   "lat": 39.29272,
+   "lon": -79.99454,
+   "area_m2": 680,
+   "fill": 0.38,
+   "vegetation_around": 0.89,
+   "id": "c0035",
+   "image": "search/leer/c0035.jpg"
+  },
+  {
+   "lat": 39.316727,
+   "lon": -79.916159,
+   "area_m2": 730,
+   "fill": 0.41,
+   "vegetation_around": 0.89,
+   "id": "c0036",
+   "image": "search/leer/c0036.jpg"
+  },
+  {
+   "lat": 39.291619,
+   "lon": -79.949257,
+   "area_m2": 790,
+   "fill": 0.57,
+   "vegetation_around": 0.89,
+   "id": "c0037",
+   "image": "search/leer/c0037.jpg"
+  },
+  {
+   "lat": 39.337326,
+   "lon": -79.931707,
+   "area_m2": 1710,
+   "fill": 0.27,
+   "vegetation_around": 0.89,
+   "id": "c0038",
+   "image": "search/leer/c0038.jpg"
+  },
+  {
+   "lat": 39.333062,
+   "lon": -79.913617,
+   "area_m2": 2730,
+   "fill": 0.45,
+   "vegetation_around": 0.89,
+   "id": "c0039",
+   "image": "search/leer/c0039.jpg"
+  },
+  {
+   "lat": 39.338451,
+   "lon": -79.929542,
+   "area_m2": 650,
+   "fill": 0.53,
+   "vegetation_around": 0.88,
+   "id": "c0040",
+   "image": "search/leer/c0040.jpg"
+  },
+  {
+   "lat": 39.293064,
+   "lon": -79.941389,
+   "area_m2": 650,
+   "fill": 0.48,
+   "vegetation_around": 0.88,
+   "id": "c0041",
+   "image": "search/leer/c0041.jpg"
+  },
+  {
+   "lat": 39.309528,
+   "lon": -79.967434,
+   "area_m2": 740,
+   "fill": 0.52,
+   "vegetation_around": 0.88,
+   "id": "c0042",
+   "image": "search/leer/c0042.jpg"
+  },
+  {
+   "lat": 39.342373,
+   "lon": -79.995707,
+   "area_m2": 1140,
+   "fill": 0.35,
+   "vegetation_around": 0.88,
+   "id": "c0043",
+   "image": "search/leer/c0043.jpg"
+  },
+  {
+   "lat": 39.335997,
+   "lon": -79.929221,
+   "area_m2": 1580,
+   "fill": 0.26,
+   "vegetation_around": 0.88,
+   "id": "c0044",
+   "image": "search/leer/c0044.jpg"
+  },
+  {
+   "lat": 39.301077,
+   "lon": -79.964066,
+   "area_m2": 1630,
+   "fill": 0.48,
+   "vegetation_around": 0.88,
+   "id": "c0045",
+   "image": "search/leer/c0045.jpg"
+  },
+  {
+   "lat": 39.318391,
+   "lon": -79.978202,
+   "area_m2": 1650,
+   "fill": 0.56,
+   "vegetation_around": 0.88,
+   "id": "c0046",
+   "image": "search/leer/c0046.jpg"
+  },
+  {
+   "lat": 39.318549,
+   "lon": -79.970061,
+   "area_m2": 620,
+   "fill": 0.59,
+   "vegetation_around": 0.87,
+   "id": "c0047",
+   "image": "search/leer/c0047.jpg"
+  },
+  {
+   "lat": 39.32285,
+   "lon": -79.997653,
+   "area_m2": 670,
+   "fill": 0.55,
+   "vegetation_around": 0.87,
+   "id": "c0048",
+   "image": "search/leer/c0048.jpg"
+  },
+  {
+   "lat": 39.298395,
+   "lon": -79.927112,
+   "area_m2": 680,
+   "fill": 0.47,
+   "vegetation_around": 0.87,
+   "id": "c0049",
+   "image": "search/leer/c0049.jpg"
+  },
+  {
+   "lat": 39.308937,
+   "lon": -79.974703,
+   "area_m2": 690,
+   "fill": 0.4,
+   "vegetation_around": 0.87,
+   "id": "c0050",
+   "image": "search/leer/c0050.jpg"
+  },
+  {
+   "lat": 39.342951,
+   "lon": -79.937459,
+   "area_m2": 780,
+   "fill": 0.32,
+   "vegetation_around": 0.87,
+   "id": "c0051",
+   "image": "search/leer/c0051.jpg"
+  },
+  {
+   "lat": 39.315352,
+   "lon": -79.95528,
+   "area_m2": 860,
+   "fill": 0.59,
+   "vegetation_around": 0.87,
+   "id": "c0052",
+   "image": "search/leer/c0052.jpg"
+  },
+  {
+   "lat": 39.331371,
+   "lon": -79.914109,
+   "area_m2": 900,
+   "fill": 0.48,
+   "vegetation_around": 0.87,
+   "id": "c0053",
+   "image": "search/leer/c0053.jpg"
+  },
+  {
+   "lat": 39.317508,
+   "lon": -79.926318,
+   "area_m2": 910,
+   "fill": 0.53,
+   "vegetation_around": 0.87,
+   "id": "c0054",
+   "image": "search/leer/c0054.jpg"
+  },
+  {
+   "lat": 39.341609,
+   "lon": -79.972786,
+   "area_m2": 950,
+   "fill": 0.61,
+   "vegetation_around": 0.87,
+   "id": "c0055",
+   "image": "search/leer/c0055.jpg"
+  },
+  {
+   "lat": 39.330335,
+   "lon": -79.979752,
+   "area_m2": 950,
+   "fill": 0.35,
+   "vegetation_around": 0.87,
+   "id": "c0056",
+   "image": "search/leer/c0056.jpg"
+  },
+  {
+   "lat": 39.292161,
+   "lon": -79.94151,
+   "area_m2": 1430,
+   "fill": 0.53,
+   "vegetation_around": 0.87,
+   "id": "c0057",
+   "image": "search/leer/c0057.jpg"
+  },
+  {
+   "lat": 39.318291,
+   "lon": -79.972527,
+   "area_m2": 1890,
+   "fill": 0.49,
+   "vegetation_around": 0.87,
+   "id": "c0058",
+   "image": "search/leer/c0058.jpg"
+  },
+  {
+   "lat": 39.304476,
+   "lon": -79.961835,
+   "area_m2": 610,
+   "fill": 0.41,
+   "vegetation_around": 0.86,
+   "id": "c0059",
+   "image": "search/leer/c0059.jpg"
+  },
+  {
+   "lat": 39.344141,
+   "lon": -79.967366,
+   "area_m2": 1000,
+   "fill": 0.48,
+   "vegetation_around": 0.86,
+   "id": "c0060",
+   "image": "search/leer/c0060.jpg"
+  },
+  {
+   "lat": 39.335404,
+   "lon": -79.945157,
+   "area_m2": 1650,
+   "fill": 0.6,
+   "vegetation_around": 0.86,
+   "id": "c0061",
+   "image": "search/leer/c0061.jpg"
+  },
+  {
+   "lat": 39.328468,
+   "lon": -79.911324,
+   "area_m2": 630,
+   "fill": 0.5,
+   "vegetation_around": 0.85,
+   "id": "c0062",
+   "image": "search/leer/c0062.jpg"
+  },
+  {
+   "lat": 39.328617,
+   "lon": -79.910773,
+   "area_m2": 830,
+   "fill": 0.38,
+   "vegetation_around": 0.85,
+   "id": "c0063",
+   "image": "search/leer/c0063.jpg"
+  },
+  {
+   "lat": 39.30791,
+   "lon": -79.998073,
+   "area_m2": 830,
+   "fill": 0.38,
+   "vegetation_around": 0.85,
+   "id": "c0064",
+   "image": "search/leer/c0064.jpg"
+  },
+  {
+   "lat": 39.298368,
+   "lon": -79.927819,
+   "area_m2": 950,
+   "fill": 0.54,
+   "vegetation_around": 0.85,
+   "id": "c0065",
+   "image": "search/leer/c0065.jpg"
+  },
+  {
+   "lat": 39.315976,
+   "lon": -79.969246,
+   "area_m2": 2040,
+   "fill": 0.4,
+   "vegetation_around": 0.85,
+   "id": "c0066",
+   "image": "search/leer/c0066.jpg"
+  },
+  {
+   "lat": 39.334642,
+   "lon": -79.927106,
+   "area_m2": 2640,
+   "fill": 0.5,
+   "vegetation_around": 0.85,
+   "id": "c0067",
+   "image": "search/leer/c0067.jpg"
+  },
+  {
+   "lat": 39.334946,
+   "lon": -79.947763,
+   "area_m2": 630,
+   "fill": 0.55,
+   "vegetation_around": 0.84,
+   "id": "c0068",
+   "image": "search/leer/c0068.jpg"
+  },
+  {
+   "lat": 39.330642,
+   "lon": -79.917699,
+   "area_m2": 640,
+   "fill": 0.36,
+   "vegetation_around": 0.84,
+   "id": "c0069",
+   "image": "search/leer/c0069.jpg"
+  },
+  {
+   "lat": 39.311156,
+   "lon": -79.963598,
+   "area_m2": 640,
+   "fill": 0.53,
+   "vegetation_around": 0.84,
+   "id": "c0070",
+   "image": "search/leer/c0070.jpg"
+  },
+  {
+   "lat": 39.334822,
+   "lon": -79.947151,
+   "area_m2": 920,
+   "fill": 0.51,
+   "vegetation_around": 0.84,
+   "id": "c0071",
+   "image": "search/leer/c0071.jpg"
+  },
+  {
+   "lat": 39.305002,
+   "lon": -79.970699,
+   "area_m2": 3850,
+   "fill": 0.44,
+   "vegetation_around": 0.84,
+   "id": "c0072",
+   "image": "search/leer/c0072.jpg"
+  },
+  {
+   "lat": 39.342511,
+   "lon": -79.971076,
+   "area_m2": 770,
+   "fill": 0.42,
+   "vegetation_around": 0.83,
+   "id": "c0073",
+   "image": "search/leer/c0073.jpg"
+  },
+  {
+   "lat": 39.342278,
+   "lon": -79.981088,
+   "area_m2": 810,
+   "fill": 0.37,
+   "vegetation_around": 0.83,
+   "id": "c0074",
+   "image": "search/leer/c0074.jpg"
+  },
+  {
+   "lat": 39.338078,
+   "lon": -79.913872,
+   "area_m2": 850,
+   "fill": 0.4,
+   "vegetation_around": 0.83,
+   "id": "c0075",
+   "image": "search/leer/c0075.jpg"
+  },
+  {
+   "lat": 39.321161,
+   "lon": -79.944957,
+   "area_m2": 900,
+   "fill": 0.58,
+   "vegetation_around": 0.83,
+   "id": "c0076",
+   "image": "search/leer/c0076.jpg"
+  },
+  {
+   "lat": 39.309944,
+   "lon": -79.987641,
+   "area_m2": 970,
+   "fill": 0.4,
+   "vegetation_around": 0.83,
+   "id": "c0077",
+   "image": "search/leer/c0077.jpg"
+  },
+  {
+   "lat": 39.29501,
+   "lon": -79.988859,
+   "area_m2": 970,
+   "fill": 0.57,
+   "vegetation_around": 0.83,
+   "id": "c0078",
+   "image": "search/leer/c0078.jpg"
+  },
+  {
+   "lat": 39.321708,
+   "lon": -79.998002,
+   "area_m2": 1050,
+   "fill": 0.58,
+   "vegetation_around": 0.83,
+   "id": "c0079",
+   "image": "search/leer/c0079.jpg"
+  },
+  {
+   "lat": 39.341713,
+   "lon": -79.960897,
+   "area_m2": 1260,
+   "fill": 0.3,
+   "vegetation_around": 0.83,
+   "id": "c0080",
+   "image": "search/leer/c0080.jpg"
+  },
+  {
+   "lat": 39.302225,
+   "lon": -79.959146,
+   "area_m2": 1410,
+   "fill": 0.29,
+   "vegetation_around": 0.83,
+   "id": "c0081",
+   "image": "search/leer/c0081.jpg"
+  },
+  {
+   "lat": 39.300714,
+   "lon": -79.96621,
+   "area_m2": 1690,
+   "fill": 0.27,
+   "vegetation_around": 0.83,
+   "id": "c0082",
+   "image": "search/leer/c0082.jpg"
+  },
+  {
+   "lat": 39.313264,
+   "lon": -79.957548,
+   "area_m2": 1990,
+   "fill": 0.55,
+   "vegetation_around": 0.83,
+   "id": "c0083",
+   "image": "search/leer/c0083.jpg"
+  },
+  {
+   "lat": 39.305847,
+   "lon": -79.960007,
+   "area_m2": 620,
+   "fill": 0.47,
+   "vegetation_around": 0.82,
+   "id": "c0084",
+   "image": "search/leer/c0084.jpg"
+  },
+  {
+   "lat": 39.312142,
+   "lon": -79.964627,
+   "area_m2": 740,
+   "fill": 0.49,
+   "vegetation_around": 0.82,
+   "id": "c0085",
+   "image": "search/leer/c0085.jpg"
+  },
+  {
+   "lat": 39.308059,
+   "lon": -79.996656,
+   "area_m2": 1330,
+   "fill": 0.32,
+   "vegetation_around": 0.82,
+   "id": "c0086",
+   "image": "search/leer/c0086.jpg"
+  },
+  {
+   "lat": 39.309366,
+   "lon": -79.948367,
+   "area_m2": 1410,
+   "fill": 0.5,
+   "vegetation_around": 0.82,
+   "id": "c0087",
+   "image": "search/leer/c0087.jpg"
+  },
+  {
+   "lat": 39.32381,
+   "lon": -79.999219,
+   "area_m2": 1540,
+   "fill": 0.27,
+   "vegetation_around": 0.82,
+   "id": "c0088",
+   "image": "search/leer/c0088.jpg"
+  },
+  {
+   "lat": 39.306778,
+   "lon": -79.985467,
+   "area_m2": 720,
+   "fill": 0.5,
+   "vegetation_around": 0.81,
+   "id": "c0089",
+   "image": "search/leer/c0089.jpg"
+  },
+  {
+   "lat": 39.291007,
+   "lon": -79.923132,
+   "area_m2": 740,
+   "fill": 0.54,
+   "vegetation_around": 0.81,
+   "id": "c0090",
+   "image": "search/leer/c0090.jpg"
+  },
+  {
+   "lat": 39.306702,
+   "lon": -79.986263,
+   "area_m2": 960,
+   "fill": 0.56,
+   "vegetation_around": 0.81,
+   "id": "c0091",
+   "image": "search/leer/c0091.jpg"
+  },
+  {
+   "lat": 39.34199,
+   "lon": -79.977588,
+   "area_m2": 1040,
+   "fill": 0.47,
+   "vegetation_around": 0.81,
+   "id": "c0092",
+   "image": "search/leer/c0092.jpg"
+  },
+  {
+   "lat": 39.313554,
+   "lon": -79.96382,
+   "area_m2": 1490,
+   "fill": 0.53,
+   "vegetation_around": 0.81,
+   "id": "c0093",
+   "image": "search/leer/c0093.jpg"
+  },
+  {
+   "lat": 39.305001,
+   "lon": -79.98108,
+   "area_m2": 820,
+   "fill": 0.45,
+   "vegetation_around": 0.8,
+   "id": "c0094",
+   "image": "search/leer/c0094.jpg"
+  },
+  {
+   "lat": 39.326821,
+   "lon": -79.999821,
+   "area_m2": 1570,
+   "fill": 0.27,
+   "vegetation_around": 0.8,
+   "id": "c0095",
+   "image": "search/leer/c0095.jpg"
+  },
+  {
+   "lat": 39.317346,
+   "lon": -79.917675,
+   "area_m2": 1900,
+   "fill": 0.37,
+   "vegetation_around": 0.8,
+   "id": "c0096",
+   "image": "search/leer/c0096.jpg"
+  },
+  {
+   "lat": 39.301196,
+   "lon": -79.912457,
+   "area_m2": 650,
+   "fill": 0.5,
+   "vegetation_around": 0.79,
+   "id": "c0097",
+   "image": "search/leer/c0097.jpg"
+  },
+  {
+   "lat": 39.343267,
+   "lon": -79.997018,
+   "area_m2": 670,
+   "fill": 0.6,
+   "vegetation_around": 0.79,
+   "id": "c0098",
+   "image": "search/leer/c0098.jpg"
+  },
+  {
+   "lat": 39.297637,
+   "lon": -79.954502,
+   "area_m2": 740,
+   "fill": 0.44,
+   "vegetation_around": 0.79,
+   "id": "c0099",
+   "image": "search/leer/c0099.jpg"
+  },
+  {
+   "lat": 39.300857,
+   "lon": -79.976289,
+   "area_m2": 940,
+   "fill": 0.39,
+   "vegetation_around": 0.79,
+   "id": "c0100",
+   "image": "search/leer/c0100.jpg"
+  },
+  {
+   "lat": 39.307985,
+   "lon": -79.997493,
+   "area_m2": 1320,
+   "fill": 0.39,
+   "vegetation_around": 0.79,
+   "id": "c0101",
+   "image": "search/leer/c0101.jpg"
+  },
+  {
+   "lat": 39.342777,
+   "lon": -79.989247,
+   "area_m2": 2070,
+   "fill": 0.61,
+   "vegetation_around": 0.79,
+   "id": "c0102",
+   "image": "search/leer/c0102.jpg"
+  },
+  {
+   "lat": 39.343283,
+   "lon": -79.994239,
+   "area_m2": 3210,
+   "fill": 0.47,
+   "vegetation_around": 0.79,
+   "id": "c0103",
+   "image": "search/leer/c0103.jpg"
+  },
+  {
+   "lat": 39.311399,
+   "lon": -79.934912,
+   "area_m2": 670,
+   "fill": 0.36,
+   "vegetation_around": 0.78,
+   "id": "c0104",
+   "image": "search/leer/c0104.jpg"
+  },
+  {
+   "lat": 39.322116,
+   "lon": -79.972887,
+   "area_m2": 750,
+   "fill": 0.4,
+   "vegetation_around": 0.78,
+   "id": "c0105",
+   "image": "search/leer/c0105.jpg"
+  },
+  {
+   "lat": 39.293224,
+   "lon": -79.932258,
+   "area_m2": 790,
+   "fill": 0.48,
+   "vegetation_around": 0.78,
+   "id": "c0106",
+   "image": "search/leer/c0106.jpg"
+  },
+  {
+   "lat": 39.337501,
+   "lon": -79.989529,
+   "area_m2": 1030,
+   "fill": 0.33,
+   "vegetation_around": 0.78,
+   "id": "c0107",
+   "image": "search/leer/c0107.jpg"
+  },
+  {
+   "lat": 39.307918,
+   "lon": -79.963813,
+   "area_m2": 1090,
+   "fill": 0.39,
+   "vegetation_around": 0.78,
+   "id": "c0108",
+   "image": "search/leer/c0108.jpg"
+  },
+  {
+   "lat": 39.319534,
+   "lon": -79.935788,
+   "area_m2": 1100,
+   "fill": 0.57,
+   "vegetation_around": 0.78,
+   "id": "c0109",
+   "image": "search/leer/c0109.jpg"
+  },
+  {
+   "lat": 39.305274,
+   "lon": -79.958568,
+   "area_m2": 1170,
+   "fill": 0.43,
+   "vegetation_around": 0.78,
+   "id": "c0110",
+   "image": "search/leer/c0110.jpg"
+  },
+  {
+   "lat": 39.297004,
+   "lon": -79.955482,
+   "area_m2": 1280,
+   "fill": 0.51,
+   "vegetation_around": 0.78,
+   "id": "c0111",
+   "image": "search/leer/c0111.jpg"
+  },
+  {
+   "lat": 39.297048,
+   "lon": -79.920401,
+   "area_m2": 1650,
+   "fill": 0.61,
+   "vegetation_around": 0.78,
+   "id": "c0112",
+   "image": "search/leer/c0112.jpg"
+  },
+  {
+   "lat": 39.326625,
+   "lon": -79.940655,
+   "area_m2": 1970,
+   "fill": 0.3,
+   "vegetation_around": 0.78,
+   "id": "c0113",
+   "image": "search/leer/c0113.jpg"
+  },
+  {
+   "lat": 39.330533,
+   "lon": -79.998918,
+   "area_m2": 700,
+   "fill": 0.41,
+   "vegetation_around": 0.77,
+   "id": "c0114",
+   "image": "search/leer/c0114.jpg"
+  },
+  {
+   "lat": 39.32993,
+   "lon": -79.997699,
+   "area_m2": 720,
+   "fill": 0.51,
+   "vegetation_around": 0.77,
+   "id": "c0115",
+   "image": "search/leer/c0115.jpg"
+  },
+  {
+   "lat": 39.333119,
+   "lon": -79.947379,
+   "area_m2": 1230,
+   "fill": 0.58,
+   "vegetation_around": 0.77,
+   "id": "c0116",
+   "image": "search/leer/c0116.jpg"
+  },
+  {
+   "lat": 39.297729,
+   "lon": -79.920561,
+   "area_m2": 2940,
+   "fill": 0.3,
+   "vegetation_around": 0.77,
+   "id": "c0117",
+   "image": "search/leer/c0117.jpg"
+  },
+  {
+   "lat": 39.315474,
+   "lon": -79.940959,
+   "area_m2": 4040,
+   "fill": 0.55,
+   "vegetation_around": 0.77,
+   "id": "c0118",
+   "image": "search/leer/c0118.jpg"
+  },
+  {
+   "lat": 39.298926,
+   "lon": -79.923624,
+   "area_m2": 600,
+   "fill": 0.49,
+   "vegetation_around": 0.76,
+   "id": "c0119",
+   "image": "search/leer/c0119.jpg"
+  },
+  {
+   "lat": 39.305489,
+   "lon": -79.958304,
+   "area_m2": 650,
+   "fill": 0.36,
+   "vegetation_around": 0.76,
+   "id": "c0120",
+   "image": "search/leer/c0120.jpg"
+  },
+  {
+   "lat": 39.327381,
+   "lon": -79.999136,
+   "area_m2": 670,
+   "fill": 0.58,
+   "vegetation_around": 0.76,
+   "id": "c0121",
+   "image": "search/leer/c0121.jpg"
+  },
+  {
+   "lat": 39.311931,
+   "lon": -79.959173,
+   "area_m2": 680,
+   "fill": 0.54,
+   "vegetation_around": 0.76,
+   "id": "c0122",
+   "image": "search/leer/c0122.jpg"
+  },
+  {
+   "lat": 39.310858,
+   "lon": -79.964813,
+   "area_m2": 700,
+   "fill": 0.52,
+   "vegetation_around": 0.76,
+   "id": "c0123",
+   "image": "search/leer/c0123.jpg"
+  },
+  {
+   "lat": 39.299192,
+   "lon": -79.947111,
+   "area_m2": 700,
+   "fill": 0.59,
+   "vegetation_around": 0.76,
+   "id": "c0124",
+   "image": "search/leer/c0124.jpg"
+  },
+  {
+   "lat": 39.306118,
+   "lon": -79.996781,
+   "area_m2": 1490,
+   "fill": 0.35,
+   "vegetation_around": 0.76,
+   "id": "c0125",
+   "image": "search/leer/c0125.jpg"
+  },
+  {
+   "lat": 39.34214,
+   "lon": -79.979488,
+   "area_m2": 2120,
+   "fill": 0.38,
+   "vegetation_around": 0.76,
+   "id": "c0126",
+   "image": "search/leer/c0126.jpg"
+  },
+  {
+   "lat": 39.306736,
+   "lon": -79.996962,
+   "area_m2": 2810,
+   "fill": 0.34,
+   "vegetation_around": 0.76,
+   "id": "c0127",
+   "image": "search/leer/c0127.jpg"
+  },
+  {
+   "lat": 39.299463,
+   "lon": -79.949693,
+   "area_m2": 3000,
+   "fill": 0.49,
+   "vegetation_around": 0.76,
+   "id": "c0128",
+   "image": "search/leer/c0128.jpg"
+  },
+  {
+   "lat": 39.300502,
+   "lon": -79.975207,
+   "area_m2": 4660,
+   "fill": 0.48,
+   "vegetation_around": 0.76,
+   "id": "c0129",
+   "image": "search/leer/c0129.jpg"
+  },
+  {
+   "lat": 39.312995,
+   "lon": -79.921347,
+   "area_m2": 5130,
+   "fill": 0.53,
+   "vegetation_around": 0.76,
+   "id": "c0130",
+   "image": "search/leer/c0130.jpg"
+  },
+  {
+   "lat": 39.332579,
+   "lon": -79.996396,
+   "area_m2": 770,
+   "fill": 0.6,
+   "vegetation_around": 0.75,
+   "id": "c0131",
+   "image": "search/leer/c0131.jpg"
+  },
+  {
+   "lat": 39.312338,
+   "lon": -79.985842,
+   "area_m2": 810,
+   "fill": 0.58,
+   "vegetation_around": 0.75,
+   "id": "c0132",
+   "image": "search/leer/c0132.jpg"
+  },
+  {
+   "lat": 39.299877,
+   "lon": -79.948509,
+   "area_m2": 950,
+   "fill": 0.36,
+   "vegetation_around": 0.75,
+   "id": "c0133",
+   "image": "search/leer/c0133.jpg"
+  },
+  {
+   "lat": 39.304294,
+   "lon": -79.985953,
+   "area_m2": 1120,
+   "fill": 0.51,
+   "vegetation_around": 0.75,
+   "id": "c0134",
+   "image": "search/leer/c0134.jpg"
+  },
+  {
+   "lat": 39.330698,
+   "lon": -79.933213,
+   "area_m2": 1170,
+   "fill": 0.38,
+   "vegetation_around": 0.75,
+   "id": "c0135",
+   "image": "search/leer/c0135.jpg"
+  },
+  {
+   "lat": 39.306456,
+   "lon": -79.945836,
+   "area_m2": 1450,
+   "fill": 0.49,
+   "vegetation_around": 0.75,
+   "id": "c0136",
+   "image": "search/leer/c0136.jpg"
+  },
+  {
+   "lat": 39.298153,
+   "lon": -79.95661,
+   "area_m2": 3100,
+   "fill": 0.32,
+   "vegetation_around": 0.75,
+   "id": "c0137",
+   "image": "search/leer/c0137.jpg"
+  },
+  {
+   "lat": 39.307906,
+   "lon": -79.974258,
+   "area_m2": 650,
+   "fill": 0.38,
+   "vegetation_around": 0.74,
+   "id": "c0138",
+   "image": "search/leer/c0138.jpg"
+  },
+  {
+   "lat": 39.322659,
+   "lon": -79.999537,
+   "area_m2": 750,
+   "fill": 0.34,
+   "vegetation_around": 0.74,
+   "id": "c0139",
+   "image": "search/leer/c0139.jpg"
+  },
+  {
+   "lat": 39.31709,
+   "lon": -79.947627,
+   "area_m2": 630,
+   "fill": 0.34,
+   "vegetation_around": 0.73,
+   "id": "c0140",
+   "image": "search/leer/c0140.jpg"
+  },
+  {
+   "lat": 39.3373,
+   "lon": -79.990241,
+   "area_m2": 780,
+   "fill": 0.47,
+   "vegetation_around": 0.73,
+   "id": "c0141",
+   "image": "search/leer/c0141.jpg"
+  },
+  {
+   "lat": 39.335562,
+   "lon": -79.957955,
+   "area_m2": 810,
+   "fill": 0.34,
+   "vegetation_around": 0.73,
+   "id": "c0142",
+   "image": "search/leer/c0142.jpg"
+  },
+  {
+   "lat": 39.30783,
+   "lon": -79.985391,
+   "area_m2": 820,
+   "fill": 0.56,
+   "vegetation_around": 0.73,
+   "id": "c0143",
+   "image": "search/leer/c0143.jpg"
+  },
+  {
+   "lat": 39.307117,
+   "lon": -79.986952,
+   "area_m2": 960,
+   "fill": 0.46,
+   "vegetation_around": 0.73,
+   "id": "c0144",
+   "image": "search/leer/c0144.jpg"
+  },
+  {
+   "lat": 39.295205,
+   "lon": -79.925764,
+   "area_m2": 1850,
+   "fill": 0.42,
+   "vegetation_around": 0.73,
+   "id": "c0145",
+   "image": "search/leer/c0145.jpg"
+  },
+  {
+   "lat": 39.337491,
+   "lon": -79.955718,
+   "area_m2": 860,
+   "fill": 0.44,
+   "vegetation_around": 0.72,
+   "id": "c0146",
+   "image": "search/leer/c0146.jpg"
+  },
+  {
+   "lat": 39.299208,
+   "lon": -79.998673,
+   "area_m2": 1580,
+   "fill": 0.5,
+   "vegetation_around": 0.72,
+   "id": "c0147",
+   "image": "search/leer/c0147.jpg"
+  },
+  {
+   "lat": 39.300035,
+   "lon": -79.980786,
+   "area_m2": 2350,
+   "fill": 0.48,
+   "vegetation_around": 0.72,
+   "id": "c0148",
+   "image": "search/leer/c0148.jpg"
+  },
+  {
+   "lat": 39.320205,
+   "lon": -79.950105,
+   "area_m2": 2480,
+   "fill": 0.44,
+   "vegetation_around": 0.72,
+   "id": "c0149",
+   "image": "search/leer/c0149.jpg"
+  },
+  {
+   "lat": 39.318038,
+   "lon": -79.99686,
+   "area_m2": 2980,
+   "fill": 0.53,
+   "vegetation_around": 0.72,
+   "id": "c0150",
+   "image": "search/leer/c0150.jpg"
+  },
+  {
+   "lat": 39.323369,
+   "lon": -79.969561,
+   "area_m2": 600,
+   "fill": 0.55,
+   "vegetation_around": 0.71,
+   "id": "c0151",
+   "image": "search/leer/c0151.jpg"
+  },
+  {
+   "lat": 39.341024,
+   "lon": -79.981519,
+   "area_m2": 620,
+   "fill": 0.71,
+   "vegetation_around": 0.71,
+   "id": "c0152",
+   "image": "search/leer/c0152.jpg"
+  },
+  {
+   "lat": 39.299601,
+   "lon": -79.947648,
+   "area_m2": 720,
+   "fill": 0.57,
+   "vegetation_around": 0.71,
+   "id": "c0153",
+   "image": "search/leer/c0153.jpg"
+  },
+  {
+   "lat": 39.323288,
+   "lon": -79.941641,
+   "area_m2": 970,
+   "fill": 0.42,
+   "vegetation_around": 0.71,
+   "id": "c0154",
+   "image": "search/leer/c0154.jpg"
+  },
+  {
+   "lat": 39.312584,
+   "lon": -79.985517,
+   "area_m2": 1720,
+   "fill": 0.38,
+   "vegetation_around": 0.71,
+   "id": "c0155",
+   "image": "search/leer/c0155.jpg"
+  },
+  {
+   "lat": 39.32335,
+   "lon": -79.969932,
+   "area_m2": 1060,
+   "fill": 0.55,
+   "vegetation_around": 0.7,
+   "id": "c0156",
+   "image": "search/leer/c0156.jpg"
+  },
+  {
+   "lat": 39.304742,
+   "lon": -79.956975,
+   "area_m2": 1590,
+   "fill": 0.38,
+   "vegetation_around": 0.7,
+   "id": "c0157",
+   "image": "search/leer/c0157.jpg"
+  },
+  {
+   "lat": 39.305835,
+   "lon": -79.980981,
+   "area_m2": 1880,
+   "fill": 0.7,
+   "vegetation_around": 0.7,
+   "id": "c0158",
+   "image": "search/leer/c0158.jpg"
+  },
+  {
+   "lat": 39.30999,
+   "lon": -79.98438,
+   "area_m2": 670,
+   "fill": 0.53,
+   "vegetation_around": 0.69,
+   "id": "c0159",
+   "image": "search/leer/c0159.jpg"
+  },
+  {
+   "lat": 39.322004,
+   "lon": -79.999535,
+   "area_m2": 790,
+   "fill": 0.37,
+   "vegetation_around": 0.69,
+   "id": "c0160",
+   "image": "search/leer/c0160.jpg"
+  },
+  {
+   "lat": 39.333855,
+   "lon": -79.960653,
+   "area_m2": 1000,
+   "fill": 0.47,
+   "vegetation_around": 0.69,
+   "id": "c0161",
+   "image": "search/leer/c0161.jpg"
+  },
+  {
+   "lat": 39.316251,
+   "lon": -79.937354,
+   "area_m2": 1020,
+   "fill": 0.52,
+   "vegetation_around": 0.69,
+   "id": "c0162",
+   "image": "search/leer/c0162.jpg"
+  },
+  {
+   "lat": 39.319912,
+   "lon": -79.937383,
+   "area_m2": 1150,
+   "fill": 0.64,
+   "vegetation_around": 0.69,
+   "id": "c0163",
+   "image": "search/leer/c0163.jpg"
+  },
+  {
+   "lat": 39.317089,
+   "lon": -79.970895,
+   "area_m2": 2290,
+   "fill": 0.63,
+   "vegetation_around": 0.69,
+   "id": "c0164",
+   "image": "search/leer/c0164.jpg"
+  },
+  {
+   "lat": 39.312123,
+   "lon": -79.935502,
+   "area_m2": 4120,
+   "fill": 0.36,
+   "vegetation_around": 0.69,
+   "id": "c0165",
+   "image": "search/leer/c0165.jpg"
+  },
+  {
+   "lat": 39.306903,
+   "lon": -79.975687,
+   "area_m2": 7320,
+   "fill": 0.53,
+   "vegetation_around": 0.69,
+   "id": "c0166",
+   "image": "search/leer/c0166.jpg"
+  },
+  {
+   "lat": 39.343937,
+   "lon": -79.944879,
+   "area_m2": 680,
+   "fill": 0.59,
+   "vegetation_around": 0.68,
+   "id": "c0167",
+   "image": "search/leer/c0167.jpg"
+  },
+  {
+   "lat": 39.322667,
+   "lon": -79.970562,
+   "area_m2": 770,
+   "fill": 0.6,
+   "vegetation_around": 0.68,
+   "id": "c0168",
+   "image": "search/leer/c0168.jpg"
+  },
+  {
+   "lat": 39.31424,
+   "lon": -79.985631,
+   "area_m2": 940,
+   "fill": 0.54,
+   "vegetation_around": 0.68,
+   "id": "c0169",
+   "image": "search/leer/c0169.jpg"
+  },
+  {
+   "lat": 39.337197,
+   "lon": -79.990989,
+   "area_m2": 1180,
+   "fill": 0.67,
+   "vegetation_around": 0.68,
+   "id": "c0170",
+   "image": "search/leer/c0170.jpg"
+  },
+  {
+   "lat": 39.341711,
+   "lon": -79.981106,
+   "area_m2": 1440,
+   "fill": 0.37,
+   "vegetation_around": 0.68,
+   "id": "c0171",
+   "image": "search/leer/c0171.jpg"
+  },
+  {
+   "lat": 39.340288,
+   "lon": -79.990478,
+   "area_m2": 1620,
+   "fill": 0.44,
+   "vegetation_around": 0.68,
+   "id": "c0172",
+   "image": "search/leer/c0172.jpg"
+  },
+  {
+   "lat": 39.304637,
+   "lon": -79.945315,
+   "area_m2": 1650,
+   "fill": 0.53,
+   "vegetation_around": 0.68,
+   "id": "c0173",
+   "image": "search/leer/c0173.jpg"
+  },
+  {
+   "lat": 39.331481,
+   "lon": -79.934071,
+   "area_m2": 3740,
+   "fill": 0.6,
+   "vegetation_around": 0.68,
+   "id": "c0174",
+   "image": "search/leer/c0174.jpg"
+  },
+  {
+   "lat": 39.322698,
+   "lon": -79.943353,
+   "area_m2": 620,
+   "fill": 0.69,
+   "vegetation_around": 0.67,
+   "id": "c0175",
+   "image": "search/leer/c0175.jpg"
+  },
+  {
+   "lat": 39.314168,
+   "lon": -79.984737,
+   "area_m2": 830,
+   "fill": 0.57,
+   "vegetation_around": 0.67,
+   "id": "c0176",
+   "image": "search/leer/c0176.jpg"
+  },
+  {
+   "lat": 39.305032,
+   "lon": -79.957692,
+   "area_m2": 1250,
+   "fill": 0.51,
+   "vegetation_around": 0.67,
+   "id": "c0177",
+   "image": "search/leer/c0177.jpg"
+  },
+  {
+   "lat": 39.30749,
+   "lon": -79.974556,
+   "area_m2": 3750,
+   "fill": 0.46,
+   "vegetation_around": 0.67,
+   "id": "c0178",
+   "image": "search/leer/c0178.jpg"
+  },
+  {
+   "lat": 39.331242,
+   "lon": -79.945368,
+   "area_m2": 4050,
+   "fill": 0.45,
+   "vegetation_around": 0.67,
+   "id": "c0179",
+   "image": "search/leer/c0179.jpg"
+  },
+  {
+   "lat": 39.29989,
+   "lon": -79.96076,
+   "area_m2": 6780,
+   "fill": 0.29,
+   "vegetation_around": 0.67,
+   "id": "c0180",
+   "image": "search/leer/c0180.jpg"
+  },
+  {
+   "lat": 39.303775,
+   "lon": -79.986274,
+   "area_m2": 1300,
+   "fill": 0.51,
+   "vegetation_around": 0.66,
+   "id": "c0181",
+   "image": "search/leer/c0181.jpg"
+  },
+  {
+   "lat": 39.317249,
+   "lon": -79.948855,
+   "area_m2": 1980,
+   "fill": 0.39,
+   "vegetation_around": 0.66,
+   "id": "c0182",
+   "image": "search/leer/c0182.jpg"
+  },
+  {
+   "lat": 39.302825,
+   "lon": -79.986216,
+   "area_m2": 2900,
+   "fill": 0.32,
+   "vegetation_around": 0.66,
+   "id": "c0183",
+   "image": "search/leer/c0183.jpg"
+  },
+  {
+   "lat": 39.315932,
+   "lon": -79.949697,
+   "area_m2": 3950,
+   "fill": 0.49,
+   "vegetation_around": 0.66,
+   "id": "c0184",
+   "image": "search/leer/c0184.jpg"
+  },
+  {
+   "lat": 39.322649,
+   "lon": -79.975895,
+   "area_m2": 620,
+   "fill": 0.41,
+   "vegetation_around": 0.65,
+   "id": "c0185",
+   "image": "search/leer/c0185.jpg"
+  },
+  {
+   "lat": 39.334195,
+   "lon": -79.961054,
+   "area_m2": 660,
+   "fill": 0.32,
+   "vegetation_around": 0.65,
+   "id": "c0186",
+   "image": "search/leer/c0186.jpg"
+  },
+  {
+   "lat": 39.331212,
+   "lon": -79.971688,
+   "area_m2": 640,
+   "fill": 0.53,
+   "vegetation_around": 0.64,
+   "id": "c0187",
+   "image": "search/leer/c0187.jpg"
+  },
+  {
+   "lat": 39.297374,
+   "lon": -79.924768,
+   "area_m2": 810,
+   "fill": 0.51,
+   "vegetation_around": 0.64,
+   "id": "c0188",
+   "image": "search/leer/c0188.jpg"
+  },
+  {
+   "lat": 39.329749,
+   "lon": -79.945429,
+   "area_m2": 1220,
+   "fill": 0.54,
+   "vegetation_around": 0.64,
+   "id": "c0189",
+   "image": "search/leer/c0189.jpg"
+  },
+  {
+   "lat": 39.318697,
+   "lon": -79.946307,
+   "area_m2": 1490,
+   "fill": 0.55,
+   "vegetation_around": 0.64,
+   "id": "c0190",
+   "image": "search/leer/c0190.jpg"
+  },
+  {
+   "lat": 39.341018,
+   "lon": -79.979691,
+   "area_m2": 1530,
+   "fill": 0.72,
+   "vegetation_around": 0.64,
+   "id": "c0191",
+   "image": "search/leer/c0191.jpg"
+  },
+  {
+   "lat": 39.303682,
+   "lon": -79.98478,
+   "area_m2": 5100,
+   "fill": 0.54,
+   "vegetation_around": 0.64,
+   "id": "c0192",
+   "image": "search/leer/c0192.jpg"
+  },
+  {
+   "lat": 39.332489,
+   "lon": -79.998392,
+   "area_m2": 970,
+   "fill": 0.33,
+   "vegetation_around": 0.63,
+   "id": "c0193",
+   "image": "search/leer/c0193.jpg"
+  },
+  {
+   "lat": 39.312621,
+   "lon": -79.917768,
+   "area_m2": 770,
+   "fill": 0.34,
+   "vegetation_around": 0.62,
+   "id": "c0194",
+   "image": "search/leer/c0194.jpg"
+  },
+  {
+   "lat": 39.316559,
+   "lon": -79.935567,
+   "area_m2": 920,
+   "fill": 0.43,
+   "vegetation_around": 0.62,
+   "id": "c0195",
+   "image": "search/leer/c0195.jpg"
+  },
+  {
+   "lat": 39.326647,
+   "lon": -79.974494,
+   "area_m2": 1590,
+   "fill": 0.38,
+   "vegetation_around": 0.62,
+   "id": "c0196",
+   "image": "search/leer/c0196.jpg"
+  },
+  {
+   "lat": 39.316784,
+   "lon": -79.937381,
+   "area_m2": 1660,
+   "fill": 0.42,
+   "vegetation_around": 0.62,
+   "id": "c0197",
+   "image": "search/leer/c0197.jpg"
+  },
+  {
+   "lat": 39.325566,
+   "lon": -79.963974,
+   "area_m2": 3530,
+   "fill": 0.29,
+   "vegetation_around": 0.62,
+   "id": "c0198",
+   "image": "search/leer/c0198.jpg"
+  },
+  {
+   "lat": 39.317082,
+   "lon": -79.970104,
+   "area_m2": 6430,
+   "fill": 0.5,
+   "vegetation_around": 0.62,
+   "id": "c0199",
+   "image": "search/leer/c0199.jpg"
+  },
+  {
+   "lat": 39.306328,
+   "lon": -79.977856,
+   "area_m2": 760,
+   "fill": 0.39,
+   "vegetation_around": 0.61,
+   "id": "c0200",
+   "image": "search/leer/c0200.jpg"
+  },
+  {
+   "lat": 39.307606,
+   "lon": -79.981474,
+   "area_m2": 980,
+   "fill": 0.53,
+   "vegetation_around": 0.61,
+   "id": "c0201",
+   "image": "search/leer/c0201.jpg"
+  },
+  {
+   "lat": 39.313467,
+   "lon": -79.98493,
+   "area_m2": 990,
+   "fill": 0.38,
+   "vegetation_around": 0.61,
+   "id": "c0202",
+   "image": "search/leer/c0202.jpg"
+  },
+  {
+   "lat": 39.31346,
+   "lon": -79.985659,
+   "area_m2": 2230,
+   "fill": 0.41,
+   "vegetation_around": 0.61,
+   "id": "c0203",
+   "image": "search/leer/c0203.jpg"
+  },
+  {
+   "lat": 39.312009,
+   "lon": -79.923346,
+   "area_m2": 810,
+   "fill": 0.64,
+   "vegetation_around": 0.6,
+   "id": "c0204",
+   "image": "search/leer/c0204.jpg"
+  },
+  {
+   "lat": 39.290455,
+   "lon": -79.915617,
+   "area_m2": 880,
+   "fill": 0.56,
+   "vegetation_around": 0.6,
+   "id": "c0205",
+   "image": "search/leer/c0205.jpg"
+  }
+ ],
+ "check": null,
+ "summary": {
+  "candidates": 205,
+  "checked": 0,
+  "target_hits": 0,
+  "target_hits_high": 0,
+  "known_target": 5,
+  "known_found_by_prefilter": 3,
+  "known_confirmed_by_claude": null,
+  "accepted": 0,
+  "rejected": 0
+ }
+}
