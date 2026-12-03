@@ -66,7 +66,10 @@ scripts/
   build.py           validates the CSVs and writes site/data/catalog.json (standard library only)
   ingest_issue.py    adds or edits rows from an approved GitHub issue
   import_cmm_dictionary.py  one-off import of GEM's coal mine methane sources dictionary (needs openpyxl)
-site/                the web app: index.html, config.js (settings), app.js, style.css
+  identify.py        the NAIP identifier test (see below; the run step needs the anthropic package)
+identifier/          the identifier test's locations (testset.json); its NAIP images are downloaded, not committed
+site/                the web app: index.html, config.js (settings), app.js, style.css;
+                     data/identifier/ and identifier/chips/ hold the identifier test's results and small NAIP images
 .github/workflows/
   pages.yml          checks the data and publishes the site on every push to main
   add-example.yml    applies approved "new" and "edit" example issues
@@ -97,6 +100,29 @@ To set up Google:
 3. Paste the key into `googleMapsApiKey` in `site/config.js`.
 
 The key is visible to anyone who opens the site, which is normal for map keys and is why the restrictions matter. If Google can't be reached, the app falls back to Esri and the map caption says why. The map shows the attribution Google returns for each view and the text "Google Maps", which Google's [Map Tiles API policies](https://developers.google.com/maps/documentation/tile/policies) accept where the logo doesn't fit. This option has not been tested with a real key yet. Google's policies allow the imagery for displaying maps only: not saving or bulk downloading it, image analysis, object detection, or tracing features from it.
+
+## Identifier test (NAIP)
+
+A first test of the identifier step: can Claude recognise coal mine components from this dictionary's descriptions and visual cues? It uses NAIP aerial imagery (USDA, about 0.6 m per pixel, contiguous US only), which is public domain, so the images may be stored, sent to an AI model and shared. Google and Esri imagery are not used for this, because their terms don't allow image analysis.
+
+- **Locations:** the published US examples of underground coal mine components (48 at present: ventilation shafts, gas wells, production shafts and others), plus 12 control points 400 to 700 m from an example and at least 250 m from any known feature.
+- **What Claude sees:** for each location, a 200 m NAIP close-up and a 1 km context view, the NAIP image date, and the description and visual cues of each component type. It isn't told the example's name or id. It answers with a type, `none` or `unclear`, a confidence, alternatives, what it saw, and feedback on the dictionary's cues.
+- **Scoring:** answers are compared with GEM's labels. Those labels are themselves marked *needs imagery check*, and some say "possible", so a "miss" can be a wrong label or a feature NAIP doesn't show.
+- **Results** appear on the site's **Identifier test** page, one entry per run, with both images, the answer and the feedback.
+
+To run it (Python 3.10 or later):
+
+```bash
+python3 scripts/identify.py fetch                        # pick the locations, download NAIP images (standard library only)
+python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements-identifier.txt
+export ANTHROPIC_API_KEY=...                             # an Anthropic API key (console.anthropic.com)
+.venv/bin/python scripts/identify.py run --dry-run       # show the prompt; sends nothing
+.venv/bin/python scripts/identify.py run --limit 5       # try five locations
+.venv/bin/python scripts/identify.py run                 # all locations
+python3 scripts/identify.py score                        # print the latest run's scores
+```
+
+The run uses Claude Opus 5.5 at effort `high` (`--effort` changes it) and costs roughly $0.03 to $0.08 per location, so a full run of 60 locations is a few dollars. If Opus declines a request for policy reasons, the API retries it on its default fallback model and the run records which model answered. Each run is saved in `site/data/identifier/` with the model, effort, a hash of the dictionary text and the git commit, so runs can be compared after the dictionary changes.
 
 ## Example data
 

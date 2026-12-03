@@ -43,5 +43,5 @@ The workflow, in order:
 1. Review the draft "how to recognise it" lists for the 14 coal mine component types.
 2. Check the imported examples on the live imagery and remove the `needs imagery check` tag from those that are clear; adjust zoom or drop those that are not.
 3. Add a Google Maps Platform key in `site/config.js` and demo. (`repo` is set and GitHub Pages is on: https://dominicnicholasgem.github.io/visual-dictionary/)
-4. Prototype the identifier on 20 to 30 US locations using NAIP chips and the definitions here, and measure it against the known coal mine features.
+4. Prototype the identifier on US locations using NAIP chips and the definitions here, and measure it against the known coal mine features. Started 2026-12-03: `scripts/identify.py` (48 US component examples plus 12 controls, Claude Opus 5.5), with results on the site's Identifier test page. Next: review the misses, improve the cues it flags, and re-run.
 5. Build a validation interface that records decisions and rejected lookalikes.

@@ -3,6 +3,10 @@
 Newest entries first.
 
 ## 2026-12-03 · main
+Added a first identifier test. `scripts/identify.py` downloads public-domain NAIP aerial images of the 48 US coal mine component examples plus 12 control points, asks Claude Opus 5.5 to pick the component type at the centre using only the dictionary's descriptions and visual cues, and scores the answers against GEM's labels. A new **Identifier test** page shows each run's scores, both images per location, Claude's answer and its feedback on the cues. NAIP is used because Google's and Esri's terms don't allow image analysis.
+- Files: `scripts/identify.py`, `scripts/requirements-identifier.txt`, `identifier/testset.json`, `site/identifier/chips/`, `site/app.js`, `site/index.html`, `site/style.css`, `.gitignore`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`
+
+## 2026-12-03 · main
 This copy now lives in its own fork, `dominicnicholasGEM/visual-dictionary` (git remote `origin`; Amalia's repository stays as `upstream`). Set `repo` in `site/config.js` to the fork so the Add and Edit buttons open issues there. Issues, the `new-example`, `edit-example` and `approved` labels, and GitHub Pages (deployed by Actions) are turned on in the fork.
 - Files: `site/config.js`, `CLAUDE.md`, `docs/project-context.md`, `CHANGELOG.md`
 

@@ -10,6 +10,7 @@
  *   #/example/<id>   one example: full interactive map and details
  *   #/add            add a new example: frame it on the map, fill in details, submit
  *   #/add?edit=<id>  propose changes to an existing example (same form, prefilled)
+ *   #/identifier     results of the NAIP identifier test (scripts/identify.py)
  *   #/about          how to use and contribute
  */
 (function () {
@@ -997,6 +998,111 @@
     if (!orig) renderList();
   }
 
+  // ---------- identifier test ----------
+  // Results written by scripts/identify.py: Claude's answers for NAIP images of
+  // known examples and control points, in data/identifier/ (runs.json lists them).
+  function viewIdentifier() {
+    const params = new URLSearchParams(location.hash.split("?")[1] || "");
+    const stillHere = () => route().view === "identifier";
+    main.innerHTML = `<h1>Identifier test</h1><p class="loading">Loading…</p>`;
+    fetch("data/identifier/runs.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : []))
+      .catch(() => [])
+      .then((runs) => {
+        if (!stillHere()) return;
+        if (!runs.length) {
+          main.innerHTML = `<h1>Identifier test</h1>${identifierIntro()}
+            <p class="empty">No test runs yet. Run <code>python3 scripts/identify.py fetch</code>, then <code>.venv/bin/python scripts/identify.py run</code> (see the README).</p>`;
+          return;
+        }
+        const pick = runs.find((r) => r.run_id === params.get("run")) || runs[0];
+        return fetch("data/identifier/" + pick.file, { cache: "no-cache" })
+          .then((r) => r.json())
+          .then((run) => { if (stillHere()) renderIdentifierRun(runs, run, params.get("show") || "all"); });
+      })
+      .catch(() => { if (stillHere()) main.innerHTML = `<h1>Identifier test</h1><p class="empty">Couldn't load the test results.</p>`; });
+  }
+
+  function identifierIntro(run) {
+    const n = run ? run.types.length : "the";
+    return `<p class="lede">Can Claude recognise coal mine components from this dictionary alone? For each location Claude sees two NAIP aerial images (US, public domain, about 0.6 m per pixel): a ${run ? run.close_m : 200} m close-up and a ${run ? run.context_m / 1000 : 1} km context view, with the descriptions and visual cues of ${n} component types. It isn't told the example's name. Its answers are compared with GEM's labels, which are themselves marked <em>needs imagery check</em>. Control points lie 400 to 700 m from an example, away from any known feature.</p>`;
+  }
+
+  function renderIdentifierRun(runs, run, show) {
+    const s = run.summary, f = s.features, c = s.controls;
+    const typeName = (id) => id === "none" ? "None" : id === "unclear" ? "Unclear" : (run.type_names[id] || (state.typeById[id] || {}).name || id || "–");
+    const pct = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "–");
+    const stat = (value, label, sub) => `<div class="id-stat"><strong>${value}</strong><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
+    const confClass = (x) => (x === "high" ? "high" : x === "low" ? "uncertain" : "");
+    const filters = {
+      all: () => true,
+      correct: (r) => r.match,
+      wrong: (r) => !r.match && r.truth !== "none" && !r.error,
+      controls: (r) => r.truth === "none",
+      errors: (r) => !!r.error,
+    };
+    const counts = Object.fromEntries(Object.keys(filters).map((k) => [k, run.results.filter(filters[k]).length]));
+    const label = { all: "All", correct: "Correct", wrong: "Missed or wrong", controls: "Controls", errors: "Errors" };
+    if (!filters[show]) show = "all";
+    const when = (iso) => iso.replace("T", " ").replace(/:\d\dZ$/, " UTC");
+    const served = run.served_by.filter((m) => m !== run.model);
+
+    const card = (r) => {
+      const verdict = r.error ? `<span class="verdict err">Error</span>`
+        : r.match ? `<span class="verdict ok">✓ Correct</span>`
+        : r.truth === "none" ? `<span class="verdict miss">✗ False positive</span>`
+        : `<span class="verdict miss">✗ ${r.predicted === "none" || r.predicted === "unclear" ? "Not identified" : "Wrong type"}</span>`;
+      const gemLabel = r.truth === "none"
+        ? `<span class="muted">Control point, no known feature</span>`
+        : `<a href="#/example/${encodeURIComponent(r.id)}">${esc(typeName(r.truth))}</a>${r.truth_possible ? ` <span class="conf-badge uncertain">possible</span>` : ""}`;
+      return `<article class="id-card">
+        <div class="id-imgs">
+          <a href="${esc(r.chip_urls.close)}" target="_blank" rel="noopener" title="Open the image Claude saw (from USGS; can be slow)"><img loading="lazy" src="${esc(r.chips.close)}" alt="NAIP close-up, ${run.close_m} m across"></a>
+          <a href="${esc(r.chip_urls.context)}" target="_blank" rel="noopener" title="Open the image Claude saw (from USGS; can be slow)"><img loading="lazy" src="${esc(r.chips.context)}" alt="NAIP context view, ${run.context_m} m across"></a>
+        </div>
+        <div class="id-body">
+          <div class="id-head">${verdict}<span class="muted">${esc(r.case)}${r.naip && r.naip.date ? " · NAIP " + esc(r.naip.date) : ""}</span></div>
+          <dl class="meta">
+            <dt>GEM label</dt><dd>${gemLabel}</dd>
+            <dt>Claude</dt><dd>${r.error ? esc(r.error) : `<strong>${esc(typeName(r.predicted))}</strong> <span class="conf-badge ${confClass(r.confidence)}">${esc(r.confidence || "")}</span>`}</dd>
+            ${r.alternatives && r.alternatives.length ? `<dt>Or</dt><dd>${r.alternatives.map((a) => esc(typeName(a))).join(", ")}</dd>` : ""}
+          </dl>
+          ${r.evidence ? `<p class="id-evidence">${esc(r.evidence)}</p>` : ""}
+          ${r.cue_feedback ? `<details><summary>Feedback on the dictionary</summary><p>${esc(r.cue_feedback)}</p></details>` : ""}
+          ${r.truth !== "none" ? `<p class="id-title muted">${esc(r.title)}</p>` : ""}
+        </div>
+      </article>`;
+    };
+
+    main.innerHTML = `
+      <h1>Identifier test</h1>
+      ${identifierIntro(run)}
+      <div class="id-run">
+        <label>Run <select id="id-run">${runs.map((r) => `<option value="${esc(r.run_id)}" ${r.run_id === run.run_id ? "selected" : ""}>${esc(when(r.created))} · ${esc(r.model)} · ${esc(r.effort)} · ${r.correct}/${r.features} correct</option>`).join("")}</select></label>
+        <span class="muted">${esc(run.model)}${served.length ? ` (some answers from ${esc(served.join(", "))})` : ""}, effort ${esc(run.effort)} · ${s.locations} locations · about $${run.cost_usd.toFixed(2)}${run.git_commit ? ` · commit ${esc(run.git_commit)}` : ""}</span>
+      </div>
+      <div class="id-stats">
+        ${stat(pct(f.correct, f.n), "right type", `${f.correct} of ${f.n} known features`)}
+        ${stat(f.in_alternatives, "right type as 2nd choice", "named under “Or”")}
+        ${stat(f.wrong_type, "wrong type", "")}
+        ${stat(f.said_none + f.unclear, "not identified", `${f.said_none} none, ${f.unclear} unclear`)}
+        ${stat(pct(c.said_none, c.n), "controls said none", `${c.false_positive} false positive${c.false_positive === 1 ? "" : "s"}`)}
+      </div>
+      <h2>By type</h2>
+      <table class="list-table id-types"><thead><tr><th>GEM label</th><th>Examples</th><th>Right type</th><th>Claude's answers</th></tr></thead><tbody>
+        ${Object.entries(s.by_type).map(([t, v]) => `<tr><td>${esc(typeName(t))}</td><td>${v.n}</td><td>${v.correct} (${pct(v.correct, v.n)})</td>
+          <td>${Object.entries(v.predicted).map(([p, n]) => `${esc(typeName(p))} ${n}`).join(", ")}</td></tr>`).join("")}
+      </tbody></table>
+      <h2>Locations</h2>
+      <div class="cat-toggles id-filters">${Object.keys(filters).filter((k) => k !== "errors" || counts.errors).map((k) =>
+        `<button type="button" class="cat-toggle" data-show="${k}" aria-pressed="${k === show}">${label[k]} <span class="count">${counts[k]}</span></button>`).join("")}</div>
+      <div class="id-grid">${run.results.filter(filters[show]).map(card).join("") || `<p class="empty">Nothing to show.</p>`}</div>`;
+
+    const go = (runId, sh) => { location.hash = `#/identifier?run=${encodeURIComponent(runId)}${sh && sh !== "all" ? "&show=" + sh : ""}`; };
+    main.querySelector("#id-run").addEventListener("change", (e) => go(e.target.value, show));
+    main.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => go(run.run_id, b.dataset.show)));
+  }
+
   function viewAbout() {
     const d = state.data;
     main.innerHTML = `<div class="prose">
@@ -1011,6 +1117,7 @@
         <li><strong>Map</strong> shows all examples on one world map.</li>
         <li>Each <strong>type page</strong> explains what to look for and shows a live satellite map of an example. Each <strong>example page</strong> has a full interactive map, a scale bar and links to view the site in other tools.</li>
         <li><strong>Add</strong> lets anyone propose a new example: frame it on the map, fill in the details and submit it for review.</li>
+        <li><strong>Identifier test</strong> shows how well Claude recognises coal mine components from this dictionary alone, on public-domain NAIP aerial imagery of known US examples.</li>
       </ul>
       <h2>Facilities and components</h2>
       <p>Most entries describe a whole facility, such as an underground coal mine. Some describe a <strong>component</strong> found inside a facility, such as a ventilation shaft or a methane flare. A component entry links to its parent facility, and a facility page lists its components. The coal mine components and their examples come from Global Energy Monitor's coal mine boundaries and methane sources research (version 1.0.1).</p>
@@ -1052,6 +1159,7 @@
       case "type": viewType(r.id); break;
       case "example": viewExample(r.id); break;
       case "add": viewAdd(); break;
+      case "identifier": viewIdentifier(); break;
       case "about": viewAbout(); break;
       default: notFound();
     }

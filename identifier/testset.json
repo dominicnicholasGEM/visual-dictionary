@@ -1,0 +1,1869 @@
+{
+ "created": "2026-12-03T21:59:41Z",
+ "parent": "coal-mine-underground",
+ "country": "United States",
+ "seed": 42,
+ "imagery": "USDA NAIP via USGS The National Map (USGSNAIPPlus), public domain",
+ "cases": [
+  {
+   "id": "control-12",
+   "title": "Control point near Buchanan #1 Coal Mine: Coal bed methane to electric generation plant",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 37.170716,
+   "lon": -81.965556,
+   "coordinates_precision": "",
+   "case": "case-001",
+   "naip": {
+    "date": "2023-11-03",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708149_sw_17_060_20231103"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9124489.45%2C4462803.69%2C-9124238.46%2C4463054.68&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-001_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9124991.44%2C4462301.71%2C-9123736.48%2C4463556.66&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-001_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0040",
+   "title": "Beckley Pocahontas Coal Mine: ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 37.768694,
+   "lon": -81.256848,
+   "coordinates_precision": "extracted",
+   "case": "case-002",
+   "naip": {
+    "date": "2022-10-05",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708114_se_17_060_20221005"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9045597.45%2C4546674.86%2C-9045344.44%2C4546927.87&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-002_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9046103.46%2C4546168.85%2C-9044838.42%2C4547433.89&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-002_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0032",
+   "title": "Leer Coal Mine: Hardesty intake shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 39.302813,
+   "lon": -79.974491,
+   "coordinates_precision": "extracted",
+   "case": "case-003",
+   "naip": {
+    "date": "2022-10-22",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3907941_sw_17_060_20221022"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8902848.85%2C4765010.99%2C-8902590.38%2C4765269.45&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-003_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8903365.77%2C4764494.07%2C-8902073.46%2C4765786.38&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-003_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0022",
+   "title": "No. 7 Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 33.396521,
+   "lon": -87.208463,
+   "coordinates_precision": "extracted",
+   "case": "case-004",
+   "naip": {
+    "date": "2023-06-04",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308739_sw_16_060_20230604"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9708121.47%2C3947934.77%2C-9707881.92%2C3948174.32&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-004_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9708600.58%2C3947455.66%2C-9707402.81%2C3948653.43&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-004_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-entrance-0004",
+   "title": "Blue Creek No. 1 Coal Mine: possible mine entrance",
+   "truth": "mine-entrance",
+   "truth_possible": true,
+   "lat": 38.352362,
+   "lon": -81.458222,
+   "coordinates_precision": "extracted",
+   "case": "case-005",
+   "naip": {
+    "date": "2022-10-20",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3808145_nw_17_060_20221020"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9068015.31%2C4629195.51%2C-9067760.28%2C4629450.55&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-005_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9068525.38%2C4628685.45%2C-9067250.21%2C4629960.61&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-005_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0047",
+   "title": "No. 4 Coal Mine (AL): ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 33.36163,
+   "lon": -87.340088,
+   "coordinates_precision": "extracted",
+   "case": "case-006",
+   "naip": {
+    "date": "2023-05-29",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308746_nw_16_060_20230529"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9722773.85%2C3943283.53%2C-9722534.39%2C3943522.99&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-006_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9723252.77%2C3942804.61%2C-9722055.47%2C3944001.91&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-006_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0020",
+   "title": "No. 4 Coal Mine (AL): possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 33.36178,
+   "lon": -87.337572,
+   "coordinates_precision": "extracted",
+   "case": "case-007",
+   "naip": {
+    "date": "2023-05-29",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308746_nw_16_060_20230529"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9722493.77%2C3943303.52%2C-9722254.31%2C3943542.98&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-007_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9722972.69%2C3942824.60%2C-9721775.39%2C3944021.90&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-007_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0044",
+   "title": "Buchanan #1 Coal Mine: ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 37.170239,
+   "lon": -81.798743,
+   "coordinates_precision": "extracted",
+   "case": "case-008",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708150_se_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9105919.91%2C4462737.05%2C-9105668.92%2C4462988.04&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-008_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9106421.89%2C4462235.07%2C-9105166.94%2C4463490.02&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-008_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0031",
+   "title": "Leer Coal Mine: Sharp bleeder shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 39.321361,
+   "lon": -79.984039,
+   "coordinates_precision": "extracted",
+   "case": "case-009",
+   "naip": {
+    "date": "2022-10-22",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3907941_nw_17_060_20221022"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8903911.76%2C4767679.61%2C-8903653.23%2C4767938.14&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-009_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8904428.82%2C4767162.55%2C-8903136.17%2C4768455.20&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-009_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-production-shaft-0008",
+   "title": "Blue Creek No. 1 Coal Mine: coal mine production shaft",
+   "truth": "mine-production-shaft",
+   "truth_possible": false,
+   "lat": 38.352286,
+   "lon": -81.458502,
+   "coordinates_precision": "extracted",
+   "case": "case-010",
+   "naip": {
+    "date": "2022-10-20",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3808145_nw_17_060_20221020"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9068046.48%2C4629184.73%2C-9067791.45%2C4629439.76&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-010_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9068556.55%2C4628674.66%2C-9067281.38%2C4629949.83&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-010_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0034",
+   "title": "Leer Coal Mine: Intake air shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 39.330698,
+   "lon": -79.964111,
+   "coordinates_precision": "extracted",
+   "case": "case-011",
+   "naip": {
+    "date": "2022-10-22",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3907941_nw_17_060_20221022"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8901693.40%2C4769023.25%2C-8901434.84%2C4769281.82&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-011_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8902210.53%2C4768506.12%2C-8900917.71%2C4769798.95&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-011_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0046",
+   "title": "No. 4 Coal Mine (AL): ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 33.329319,
+   "lon": -87.330165,
+   "coordinates_precision": "extracted",
+   "case": "case-012",
+   "naip": {
+    "date": "2023-05-29",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308746_nw_16_060_20230529"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9721669.18%2C3938977.89%2C-9721429.81%2C3939217.26&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-012_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9722147.92%2C3938499.15%2C-9720951.07%2C3939696.00&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-012_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0042",
+   "title": "Black Eagle Coal Mine: Ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 37.9535,
+   "lon": -81.543227,
+   "coordinates_precision": "extracted",
+   "case": "case-013",
+   "naip": {
+    "date": "2022-10-05",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708104_ne_17_060_20221005"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9077477.33%2C4572732.18%2C-9077223.69%2C4572985.82&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-013_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9077984.61%2C4572224.90%2C-9076716.40%2C4573493.11&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-013_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0023",
+   "title": "No. 7 Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 33.315931,
+   "lon": -87.276065,
+   "coordinates_precision": "extracted",
+   "case": "case-014",
+   "naip": {
+    "date": "2023-06-04",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308746_ne_16_060_20230604"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9715646.78%2C3937194.33%2C-9715407.45%2C3937433.66&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-014_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9716125.45%2C3936715.66%2C-9714928.78%2C3937912.33&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-014_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0017",
+   "title": "Buchanan #1 Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 37.180587,
+   "lon": -81.881349,
+   "coordinates_precision": "extracted",
+   "case": "case-015",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708149_se_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9115115.59%2C4464182.76%2C-9114864.56%2C4464433.78&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-015_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9115617.64%2C4463680.71%2C-9114362.51%2C4464935.83&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-015_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0018",
+   "title": "Buchanan #1 Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 37.179689,
+   "lon": -81.860274,
+   "coordinates_precision": "extracted",
+   "case": "case-016",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708150_sw_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9112769.53%2C4464057.29%2C-9112518.51%2C4464308.31&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-016_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9113271.57%2C4463555.25%2C-9112016.46%2C4464810.35&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-016_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "coal-preparation-plant-0001",
+   "title": "Affinity Coal Mine: Affinity coal preparation plant",
+   "truth": "coal-preparation-plant",
+   "truth_possible": false,
+   "lat": 37.710907,
+   "lon": -81.228144,
+   "coordinates_precision": "extracted",
+   "case": "case-017",
+   "naip": {
+    "date": "2022-10-10",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708123_nw_17_060_20221010"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042402.03%2C4538540.37%2C-9042149.22%2C4538793.18&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-017_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042907.65%2C4538034.75%2C-9041643.60%2C4539298.81&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-017_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-03",
+   "title": "Control point near Eagle Seam Deep Coal Mine: possible coal mine production shaft",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 37.691986,
+   "lon": -81.754346,
+   "coordinates_precision": "",
+   "case": "case-018",
+   "naip": {
+    "date": "2022-09-21",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708118_ne_17_060_20220921"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9100978.54%2C4535878.31%2C-9100725.79%2C4536131.05&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-018_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9101484.03%2C4535372.81%2C-9100220.30%2C4536636.54&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-018_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0016",
+   "title": "Buchanan #1 Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 37.189795,
+   "lon": -81.91415,
+   "coordinates_precision": "extracted",
+   "case": "case-019",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708149_ne_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9118766.99%2C4465469.36%2C-9118515.94%2C4465720.41&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-019_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9119269.10%2C4464967.25%2C-9118013.83%2C4466222.52&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-019_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-09",
+   "title": "Control point near Berwind Coal Mine: ventilation shaft",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 37.212606,
+   "lon": -81.671147,
+   "coordinates_precision": "",
+   "case": "case-020",
+   "naip": {
+    "date": "2022-09-21",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708151_ne_17_060_20220921"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9091716.06%2C4468657.33%2C-9091464.93%2C4468908.46&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-020_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9092218.32%2C4468155.07%2C-9090962.67%2C4469410.73&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-020_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-01",
+   "title": "Control point near Beckley Pocahontas Coal Mine: possible mine production shaft",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 37.775217,
+   "lon": -81.260238,
+   "coordinates_precision": "",
+   "case": "case-021",
+   "naip": {
+    "date": "2022-10-05",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708114_se_17_060_20221005"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9045974.83%2C4547593.48%2C-9045721.80%2C4547846.51&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-021_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9046480.89%2C4547087.42%2C-9045215.74%2C4548352.57&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-021_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-04",
+   "title": "Control point near Blue Creek No. 1 Coal Mine: possible mine entrance",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 38.349122,
+   "lon": -81.456015,
+   "coordinates_precision": "",
+   "case": "case-022",
+   "naip": {
+    "date": "2022-10-20",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3808145_nw_17_060_20221020"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9067769.62%2C4628735.61%2C-9067514.60%2C4628990.63&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-022_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9068279.67%2C4628225.56%2C-9067004.56%2C4629500.67&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-022_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0015",
+   "title": "Buchanan #1 Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 37.247911,
+   "lon": -81.869946,
+   "coordinates_precision": "extracted",
+   "case": "case-023",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708142_sw_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9113846.32%2C4473593.32%2C-9113595.08%2C4473844.57&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-023_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9114348.82%2C4473090.83%2C-9113092.58%2C4474347.07&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-023_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0050",
+   "title": "Oak Grove Mine: ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 33.440834,
+   "lon": -87.140326,
+   "coordinates_precision": "extracted",
+   "case": "case-024",
+   "naip": {
+    "date": "2023-06-04",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308739_ne_16_060_20230604"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9700536.56%2C3953844.72%2C-9700296.88%2C3954084.39&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-024_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9701015.91%2C3953365.36%2C-9699817.52%2C3954563.75&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-024_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-production-shaft-0011",
+   "title": "Horse Creek Eagle Coal Mine: possible mine production shaft",
+   "truth": "mine-production-shaft",
+   "truth_possible": true,
+   "lat": 37.898891,
+   "lon": -81.43618,
+   "coordinates_precision": "extracted",
+   "case": "case-025",
+   "naip": {
+    "date": "2022-10-05",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708105_se_17_060_20221005"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9065560.82%2C4565025.60%2C-9065307.36%2C4565279.06&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-025_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9066067.73%2C4564518.70%2C-9064800.45%2C4565785.97&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-025_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "vam-oxidiser-0001",
+   "title": "Buchanan #1 Coal Mine: Biothermica's 2022 VOMOX regenerative thermal oxider (RTO) system",
+   "truth": "vam-oxidiser",
+   "truth_possible": false,
+   "lat": 37.233884,
+   "lon": -81.850309,
+   "coordinates_precision": "reported",
+   "case": "case-026",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708150_nw_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9111660.32%2C4471631.93%2C-9111409.12%2C4471883.14&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-026_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9112162.72%2C4471129.53%2C-9110906.71%2C4472385.54&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-026_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-06",
+   "title": "Control point near Oak Grove Mine: possible gas drainage infrastructure",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 33.476571,
+   "lon": -87.119984,
+   "coordinates_precision": "",
+   "case": "case-027",
+   "naip": {
+    "date": "2023-06-04",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308740_nw_16_060_20230604"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9698272.14%2C3958613.10%2C-9698032.37%2C3958852.88&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-027_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9698751.70%2C3958133.55%2C-9697552.82%2C3959332.43&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-027_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0021",
+   "title": "No. 7 Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 33.346883,
+   "lon": -87.176987,
+   "coordinates_precision": "extracted",
+   "case": "case-028",
+   "naip": {
+    "date": "2023-06-04",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308747_ne_16_060_20230604"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9704617.51%2C3941318.20%2C-9704378.09%2C3941557.62&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-028_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9705096.35%2C3940839.37%2C-9703899.26%2C3942036.46&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-028_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0039",
+   "title": "Affinity Coal Mine: Affinity Coal Mine shaft 4",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 37.72286,
+   "lon": -81.223877,
+   "coordinates_precision": "extracted",
+   "case": "case-029",
+   "naip": {
+    "date": "2022-10-10",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708123_nw_17_060_20221010"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9041927.05%2C4540222.44%2C-9041674.20%2C4540475.29&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-029_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042432.76%2C4539716.74%2C-9041168.50%2C4540980.99&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-029_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-flare-0016",
+   "title": "Affinity Coal Mine: Affinity Coal Mine flare at Crab Orchard",
+   "truth": "cmm-flare",
+   "truth_possible": false,
+   "lat": 37.737016,
+   "lon": -81.216593,
+   "coordinates_precision": "extracted",
+   "case": "case-030",
+   "naip": {
+    "date": "2022-10-10",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708123_nw_17_060_20221010"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9041116.23%2C4542214.87%2C-9040863.33%2C4542467.77&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-030_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9041622.03%2C4541709.07%2C-9040357.53%2C4542973.57&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-030_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-entrance-0005",
+   "title": "Flying Eagle Mine: possible shaft or entrance",
+   "truth": "mine-entrance",
+   "truth_possible": true,
+   "lat": 37.757067,
+   "lon": -81.55353,
+   "coordinates_precision": "extracted",
+   "case": "case-031",
+   "naip": {
+    "date": "2022-10-05",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708112_se_17_060_20221005"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9078623.92%2C4545037.66%2C-9078370.95%2C4545290.63&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-031_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9079129.85%2C4544531.72%2C-9077865.01%2C4545796.56&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-031_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-power-station-0004",
+   "title": "Buchanan #1 Coal Mine: Coal bed methane to electric generation plant",
+   "truth": "cmm-power-station",
+   "truth_possible": false,
+   "lat": 37.175302,
+   "lon": -81.961165,
+   "coordinates_precision": "extracted",
+   "case": "case-032",
+   "naip": {
+    "date": "2023-11-03",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708149_sw_17_060_20231103"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9124000.66%2C4463444.37%2C-9123749.65%2C4463695.38&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-032_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9124502.67%2C4462942.36%2C-9123247.64%2C4464197.39&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-032_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-10",
+   "title": "Control point near Beckley Pocahontas Coal Mine: ventilation shaft",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 37.769916,
+   "lon": -81.249869,
+   "coordinates_precision": "",
+   "case": "case-033",
+   "naip": {
+    "date": "2022-10-10",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708115_sw_17_060_20221010"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9044820.55%2C4546846.95%2C-9044567.54%2C4547099.96&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-033_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9045326.57%2C4546340.93%2C-9044061.51%2C4547605.98&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-033_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0041",
+   "title": "Berwind Coal Mine: ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 37.21405,
+   "lon": -81.665782,
+   "coordinates_precision": "extracted",
+   "case": "case-034",
+   "naip": {
+    "date": "2022-09-21",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708151_ne_17_060_20220921"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9091118.84%2C4468859.17%2C-9090867.70%2C4469110.31&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-034_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9091621.11%2C4468356.90%2C-9090365.43%2C4469612.58&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-034_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-02",
+   "title": "Control point near No. 4 Coal Mine (AL): ventilation shaft",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 33.330253,
+   "lon": -87.323583,
+   "coordinates_precision": "",
+   "case": "case-035",
+   "naip": {
+    "date": "2023-05-29",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308746_nw_16_060_20230529"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9720936.48%2C3939102.33%2C-9720697.11%2C3939341.70&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-035_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9721415.23%2C3938623.59%2C-9720218.36%2C3939820.45&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-035_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-11",
+   "title": "Control point near Affinity Coal Mine: Affinity Coal Mine shaft 2",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 37.708641,
+   "lon": -81.220846,
+   "coordinates_precision": "",
+   "case": "case-036",
+   "naip": {
+    "date": "2022-10-10",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708123_nw_17_060_20221010"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9041589.62%2C4538221.53%2C-9041336.82%2C4538474.33&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-036_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042095.22%2C4537715.92%2C-9040831.21%2C4538979.93&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-036_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0048",
+   "title": "No. 4 Coal Mine (AL): ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 33.38155,
+   "lon": -87.375221,
+   "coordinates_precision": "extracted",
+   "case": "case-037",
+   "naip": {
+    "date": "2023-05-29",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308737_se_16_060_20230529"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9726684.87%2C3945938.79%2C-9726445.35%2C3946178.30&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-037_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9727163.89%2C3945459.76%2C-9725966.33%2C3946657.33&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-037_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-08",
+   "title": "Control point near No. 4 Coal Mine (AL): ventilation shaft",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 33.382867,
+   "lon": -87.379247,
+   "coordinates_precision": "",
+   "case": "case-038",
+   "naip": {
+    "date": "2023-05-29",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308737_se_16_060_20230529"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9727133.04%2C3946114.36%2C-9726893.52%2C3946353.88&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-038_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9727612.08%2C3945635.33%2C-9726414.49%2C3946832.91&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-038_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0037",
+   "title": "Affinity Coal Mine: Affinity Coal Mine shaft 2",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 37.705423,
+   "lon": -81.223527,
+   "coordinates_precision": "extracted",
+   "case": "case-039",
+   "naip": {
+    "date": "2022-10-10",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708123_nw_17_060_20221010"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9041888.06%2C4537768.74%2C-9041635.27%2C4538021.53&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-039_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042393.64%2C4537263.16%2C-9041129.69%2C4538527.11&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-039_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-production-shaft-0010",
+   "title": "Eagle Seam Deep Coal Mine: possible coal mine production shaft",
+   "truth": "mine-production-shaft",
+   "truth_possible": true,
+   "lat": 37.692283,
+   "lon": -81.747959,
+   "coordinates_precision": "extracted",
+   "case": "case-040",
+   "naip": {
+    "date": "2022-09-21",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708118_ne_17_060_20220921"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9100267.54%2C4535920.09%2C-9100014.80%2C4536172.83&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-040_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9100773.04%2C4535414.59%2C-9099509.30%2C4536678.33&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-040_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-07",
+   "title": "Control point near Oak Grove Mine: possible gas drainage infrastructure",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 33.490146,
+   "lon": -87.135124,
+   "coordinates_precision": "",
+   "case": "case-041",
+   "naip": {
+    "date": "2023-06-04",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308739_ne_16_060_20230604"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9699957.54%2C3960424.93%2C-9699717.73%2C3960664.74&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-041_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9700437.17%2C3959945.30%2C-9699238.10%2C3961144.37&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-041_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "control-05",
+   "title": "Control point near Buchanan #1 Coal Mine: ventilation shaft",
+   "truth": "none",
+   "truth_possible": false,
+   "lat": 37.170806,
+   "lon": -81.792236,
+   "coordinates_precision": "",
+   "case": "case-042",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708150_se_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9105195.56%2C4462816.26%2C-9104944.57%2C4463067.25&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-042_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9105697.54%2C4462314.28%2C-9104442.58%2C4463569.24&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-042_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0045",
+   "title": "Maple Eagle No. 1 Coal Mine: Ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 38.049857,
+   "lon": -81.334139,
+   "coordinates_precision": "extracted",
+   "case": "case-043",
+   "naip": {
+    "date": "2022-10-05",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3808162_sw_17_060_20221005"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9054201.93%2C4586344.34%2C-9053947.95%2C4586598.32&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-043_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9054709.88%2C4585836.39%2C-9053440.00%2C4587106.27&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-043_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-production-shaft-0009",
+   "title": "Eagle #3 Coal Mine: coal mine production shaft",
+   "truth": "mine-production-shaft",
+   "truth_possible": false,
+   "lat": 37.778067,
+   "lon": -81.483699,
+   "coordinates_precision": "extracted",
+   "case": "case-044",
+   "naip": {
+    "date": "2022-10-23",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708113_sw_17_060_20221023"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9070850.40%2C4547994.87%2C-9070597.36%2C4548247.91&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-044_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9071356.48%2C4547488.79%2C-9070091.28%2C4548753.99&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-044_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0033",
+   "title": "Leer Coal Mine: District 5 bleeder shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 39.323841,
+   "lon": -79.928869,
+   "coordinates_precision": "extracted",
+   "case": "case-045",
+   "naip": {
+    "date": "2022-10-22",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3907941_ne_17_060_20221022"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8897770.27%2C4768036.48%2C-8897511.73%2C4768295.02&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-045_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8898287.35%2C4767519.40%2C-8896994.65%2C4768812.10&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-045_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0035",
+   "title": "Leer Coal Mine: possible Return air shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": true,
+   "lat": 39.331147,
+   "lon": -79.962803,
+   "coordinates_precision": "extracted",
+   "case": "case-046",
+   "naip": {
+    "date": "2022-10-22",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3907941_nw_17_060_20221022"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8901547.80%2C4769087.87%2C-8901289.23%2C4769346.44&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-046_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8902064.93%2C4768570.74%2C-8900772.10%2C4769863.57&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-046_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-production-shaft-0012",
+   "title": "Leer South Coal Mine: mine production shaft",
+   "truth": "mine-production-shaft",
+   "truth_possible": false,
+   "lat": 39.198561,
+   "lon": -80.057913,
+   "coordinates_precision": "extracted",
+   "case": "case-047",
+   "naip": {
+    "date": "2022-10-22",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3908056_ne_17_060_20221022"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8912135.15%2C4750024.73%2C-8911877.07%2C4750282.81&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-047_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8912651.30%2C4749508.58%2C-8911360.91%2C4750798.97&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-047_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0043",
+   "title": "Buchanan #1 Coal Mine: ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 37.223897,
+   "lon": -81.887604,
+   "coordinates_precision": "extracted",
+   "case": "case-048",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708149_ne_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9115811.96%2C4470235.68%2C-9115560.80%2C4470486.85&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-048_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9116314.30%2C4469733.34%2C-9115058.46%2C4470989.18&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-048_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-entrance-0003",
+   "title": "Black Eagle Coal Mine: possible mine entrance",
+   "truth": "mine-entrance",
+   "truth_possible": true,
+   "lat": 37.956556,
+   "lon": -81.539427,
+   "coordinates_precision": "extracted",
+   "case": "case-049",
+   "naip": {
+    "date": "2022-10-05",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708104_ne_17_060_20221005"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9077054.32%2C4573163.62%2C-9076800.67%2C4573417.28&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-049_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9077561.63%2C4572656.32%2C-9076293.36%2C4573924.58&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-049_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0013",
+   "title": "Beckley Pocahontas Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 37.762115,
+   "lon": -81.231701,
+   "coordinates_precision": "extracted",
+   "case": "case-050",
+   "naip": {
+    "date": "2022-10-10",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708115_sw_17_060_20221010"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042798.08%2C4545748.44%2C-9042545.10%2C4546001.42&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-050_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9043304.05%2C4545242.47%2C-9042039.13%2C4546507.39&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-050_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-production-shaft-0006",
+   "title": "Affinity Coal Mine: Affinity Coal Mine slope access",
+   "truth": "mine-production-shaft",
+   "truth_possible": false,
+   "lat": 37.710815,
+   "lon": -81.227298,
+   "coordinates_precision": "extracted",
+   "case": "case-051",
+   "naip": {
+    "date": "2022-10-10",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708123_nw_17_060_20221010"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042307.86%2C4538527.43%2C-9042055.05%2C4538780.24&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-051_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042813.48%2C4538021.81%2C-9041549.43%2C4539285.86&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-051_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-production-shaft-0007",
+   "title": "Beckley Pocahontas Coal Mine: possible mine production shaft",
+   "truth": "mine-production-shaft",
+   "truth_possible": true,
+   "lat": 37.770939,
+   "lon": -81.264792,
+   "coordinates_precision": "extracted",
+   "case": "case-052",
+   "naip": {
+    "date": "2022-10-05",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708114_se_17_060_20221005"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9046481.77%2C4546991.01%2C-9046228.76%2C4547244.03&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-052_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9046987.80%2C4546484.98%2C-9045722.73%2C4547750.06&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-052_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0049",
+   "title": "No. 7 Coal Mine: ventilation shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 33.351451,
+   "lon": -87.169972,
+   "coordinates_precision": "extracted",
+   "case": "case-053",
+   "naip": {
+    "date": "2023-06-04",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308747_ne_16_060_20230604"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9703836.61%2C3941926.94%2C-9703597.18%2C3942166.37&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-053_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9704315.47%2C3941448.08%2C-9703118.32%2C3942645.24&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-053_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0025",
+   "title": "Oak Grove Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 33.474882,
+   "lon": -87.126063,
+   "coordinates_precision": "extracted",
+   "case": "case-054",
+   "naip": {
+    "date": "2023-06-04",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308739_ne_16_060_20230604"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9698948.85%2C3958387.69%2C-9698709.08%2C3958627.46&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-054_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9699428.40%2C3957908.15%2C-9698229.54%2C3959107.01&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-054_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0036",
+   "title": "Leer South Coal Mine: Lower Kittaning return shaft",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 39.214568,
+   "lon": -80.077317,
+   "coordinates_precision": "extracted",
+   "case": "case-055",
+   "naip": {
+    "date": "2022-10-22",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3908056_nw_17_060_20221022"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8914295.22%2C4752324.30%2C-8914037.08%2C4752582.44&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-055_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-8914811.49%2C4751808.03%2C-8913520.81%2C4753098.71&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-055_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0014",
+   "title": "Buchanan #1 Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 37.248122,
+   "lon": -81.873265,
+   "coordinates_precision": "extracted",
+   "case": "case-056",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708142_sw_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9114215.79%2C4473622.83%2C-9113964.54%2C4473874.08&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-056_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9114718.29%2C4473120.33%2C-9113462.05%2C4474376.58&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-056_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-ventilation-shaft-0038",
+   "title": "Affinity Coal Mine: Affinity Coal Mine shaft 3",
+   "truth": "mine-ventilation-shaft",
+   "truth_possible": false,
+   "lat": 37.708507,
+   "lon": -81.225719,
+   "coordinates_precision": "extracted",
+   "case": "case-057",
+   "naip": {
+    "date": "2022-10-10",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708123_nw_17_060_20221010"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042132.08%2C4538202.67%2C-9041879.28%2C4538455.47&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-057_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9042637.68%2C4537697.07%2C-9041373.67%2C4538961.08&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-057_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0024",
+   "title": "Oak Grove Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 33.494349,
+   "lon": -87.137914,
+   "coordinates_precision": "extracted",
+   "case": "case-058",
+   "naip": {
+    "date": "2023-06-04",
+    "year": 2023,
+    "state": "AL",
+    "resolution_m": 0.6,
+    "image": "m_3308739_ne_16_060_20230604"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9700268.13%2C3960985.95%2C-9700028.30%2C3961225.78&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-058_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9700747.78%2C3960506.30%2C-9699548.65%2C3961705.43&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-058_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "cmm-gas-well-0019",
+   "title": "Buchanan #1 Coal Mine: possible gas drainage infrastructure",
+   "truth": "cmm-gas-well",
+   "truth_possible": true,
+   "lat": 37.173527,
+   "lon": -81.84498,
+   "coordinates_precision": "extracted",
+   "case": "case-059",
+   "naip": {
+    "date": "2023-10-25",
+    "year": 2023,
+    "state": "VA",
+    "resolution_m": 0.6,
+    "image": "m_3708150_sw_17_060_20231025"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9111067.00%2C4463196.39%2C-9110816.00%2C4463447.39&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-059_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9111569.00%2C4462694.39%2C-9110313.99%2C4463949.40&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-059_context.jpg"
+    }
+   }
+  },
+  {
+   "id": "mine-production-shaft-0013",
+   "title": "Lynn Branch No. 2 Coal Mine: possible coal mine production shaft",
+   "truth": "mine-production-shaft",
+   "truth_possible": true,
+   "lat": 37.780803,
+   "lon": -81.942331,
+   "coordinates_precision": "extracted",
+   "case": "case-060",
+   "naip": {
+    "date": "2022-09-21",
+    "year": 2022,
+    "state": "WV",
+    "resolution_m": 0.6,
+    "image": "m_3708109_sw_17_060_20220921"
+   },
+   "chips": {
+    "close": {
+     "ground_m": 200,
+     "px": 600,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9121905.09%2C4548380.21%2C-9121652.04%2C4548633.26&bboxSR=3857&imageSR=3857&size=600%2C600&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-060_close.jpg"
+    },
+    "context": {
+     "ground_m": 1000,
+     "px": 1000,
+     "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox=-9122411.18%2C4547874.12%2C-9121145.94%2C4549139.36&bboxSR=3857&imageSR=3857&size=1000%2C1000&format=jpg&compressionQuality=85&bandIds=0%2C1%2C2&f=image",
+     "site": "identifier/chips/case-060_context.jpg"
+    }
+   }
+  }
+ ]
+}

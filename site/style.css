@@ -323,6 +323,33 @@ h2 { font-size: 20px; margin: 28px 0 10px; }
   .card-title { font-size: 14px; }
 }
 
+/* Identifier test */
+.id-run { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; margin: 0 0 14px; }
+.id-run select { font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); margin-left: 6px; }
+.muted { color: var(--muted); }
+.id-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.id-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.id-stat strong { font-size: 26px; line-height: 1.1; }
+.id-stat span { font-weight: 600; font-size: 14px; }
+.id-stat small { color: var(--muted); font-size: 12px; }
+.id-types td:last-child { color: var(--muted); }
+.id-filters { margin-bottom: 12px; }
+.id-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.id-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.id-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); }
+.id-imgs img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #2b2f33; }
+.id-body { padding: 10px 12px 12px; font-size: 14px; }
+.id-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 13px; }
+.id-body .meta { margin: 8px 0; }
+.id-evidence { margin: 6px 0; }
+.id-title { font-size: 12px; margin: 6px 0 0; }
+.id-body details { font-size: 13px; color: var(--muted); }
+.id-body details p { margin: 4px 0 0; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.miss { color: var(--warn); }
+.verdict.err { color: var(--muted); }
+
 /* Component types and example confidence */
 .conf-badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; vertical-align: middle; background: var(--badge-bg); color: var(--badge-text); }
 .conf-badge.uncertain { background: var(--badge-uncertain-bg); color: var(--badge-uncertain-text); }
