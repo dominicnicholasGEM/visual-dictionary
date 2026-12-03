@@ -3,6 +3,10 @@
 Newest entries first.
 
 ## 2026-12-03 · main
+This copy now lives in its own fork, `dominicnicholasGEM/visual-dictionary` (git remote `origin`; Amalia's repository stays as `upstream`). Set `repo` in `site/config.js` to the fork so the Add and Edit buttons open issues there. Issues, the `new-example`, `edit-example` and `approved` labels, and GitHub Pages (deployed by Actions) are turned on in the fork.
+- Files: `site/config.js`, `CLAUDE.md`, `docs/project-context.md`, `CHANGELOG.md`
+
+## 2026-12-03 · main
 Added an **Edit this example** button to example pages. It opens the Add form filled in with the example's details and map view, and submits a GitHub issue (labelled `edit-example`) that lists each changed field. When approved, the workflow replaces that row in `data/catalog.csv` in place, keeping its id.
 - Files: `site/app.js`, `site/style.css`, `scripts/ingest_issue.py`, `.github/workflows/add-example.yml`, `README.md`, `CHANGELOG.md`
 

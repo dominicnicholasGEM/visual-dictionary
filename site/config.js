@@ -4,7 +4,7 @@
  */
 window.VD_CONFIG = {
   // GitHub repository that receives new examples submitted from the #/add page.
-  repo: "YOUR-ORG/visual-dictionary", // TODO: set to this repository, e.g. "my-org/visual-dictionary"
+  repo: "dominicnicholasGEM/visual-dictionary",
 
   // Satellite imagery provider: "google" or "esri".
   // "google" needs googleMapsApiKey below. Without a key, or if Google can't be

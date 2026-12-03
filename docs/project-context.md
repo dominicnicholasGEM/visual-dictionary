@@ -18,7 +18,7 @@ The workflow, in order:
 
 ## What exists now
 
-- This repository: a copy of `amaliallgem/visual-dictionary`, extended with component types, the coal mine methane source examples, extra provenance fields, and an optional Google imagery provider. See `README.md` and `CHANGELOG.md`.
+- This repository: a fork of `amaliallgem/visual-dictionary` at `dominicnicholasGEM/visual-dictionary`, extended with component types, the coal mine methane source examples, extra provenance fields, and an optional Google imagery provider. See `README.md` and `CHANGELOG.md`.
 - The source spreadsheet for the coal mine examples (`data_and_visual_dictionary.xlsx`, version 1.0.1) is **not** in this repository. It contains Google Earth screenshots, so keep it out of any public repo.
 - A resolution test at the Buchanan #1 ventilation shaft showed NAIP aerial imagery (0.6 m, public domain, US only) is softer than Google Earth Pro but adequate for shafts and other facility-scale features.
 
@@ -42,6 +42,6 @@ The workflow, in order:
 
 1. Review the draft "how to recognise it" lists for the 14 coal mine component types.
 2. Check the imported examples on the live imagery and remove the `needs imagery check` tag from those that are clear; adjust zoom or drop those that are not.
-3. Set `repo` and add a Google Maps Platform key in `site/config.js`, publish with GitHub Pages, and demo.
+3. Add a Google Maps Platform key in `site/config.js` and demo. (`repo` is set and GitHub Pages is on: https://dominicnicholasgem.github.io/visual-dictionary/)
 4. Prototype the identifier on 20 to 30 US locations using NAIP chips and the definitions here, and measure it against the known coal mine features.
 5. Build a validation interface that records decisions and rejected lookalikes.
