@@ -2,6 +2,14 @@
 
 Newest entries first.
 
+## 2026-12-04 · main
+Added `search.py rank`, which ranks area search candidates with an open vision model (DINOv2) running on this computer: free, no API key. Each candidate is scored by how closely it resembles the dictionary's examples of the target type and accepted finds, and marked down if it looks more like a rejected find; re-running it after each review round is how the search learns. On the Leer box the three known shafts the filter catches now rank 2, 3 and 4 of 205 (they were 13, 31 and 32), and stay there after test rejections. The Area search page sorts by this rank, shows the top 20 on the map and each card's closest reference.
+- Files: `scripts/local_model.py`, `scripts/search.py`, `scripts/requirements-local.txt`, `site/data/search/`, `site/app.js`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`
+
+## 2026-12-03 · main
+`search.py check` and `identify.py run` now stop at once with a plain message when no Anthropic API key is set, instead of crashing with a traceback after downloading the reference images.
+- Files: `scripts/identify.py`, `scripts/search.py`, `CHANGELOG.md`
+
 ## 2026-12-03 · main
 Added an area search, to find new examples inside a bounding box and grow the dictionary as a training set. `scripts/search.py find` downloads NAIP imagery for the box and picks out isolated, pad-sized patches of bare ground with no AI; `check` asks Claude about each one, with reference images of known examples from the dictionary and of things that aren't the target; `review` records the decisions made on the new **Area search** page. Accepted finds open the Add page, prefilled and tagged `found by area search`; rejected ones become "not this" references for the next check. First run: a 47 km² box around the Leer mine, West Virginia, gave 205 candidates and caught the 3 isolated known shafts (the 2 inside the main mine yard are missed). The Claude check isn't run yet: it needs an API key.
 - Files: `scripts/search.py`, `scripts/requirements-search.txt`, `site/data/search/`, `site/search/leer/`, `site/app.js`, `site/index.html`, `site/style.css`, `.gitignore`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`

@@ -1,0 +1,5 @@
+# search.py rank: an open vision model (DINOv2) run on this computer
+-r requirements-search.txt
+torch>=2.4
+torchvision>=0.19
+transformers>=4.47

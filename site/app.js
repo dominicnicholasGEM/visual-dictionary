@@ -1141,7 +1141,7 @@
   }
 
   function areaIntro() {
-    return `<p class="lede">Find new examples of a component inside a bounding box. <code>scripts/search.py</code> downloads NAIP aerial imagery for the box (US only, public domain), a simple filter with no AI picks out pad-sized patches of bare ground, and Claude compares each patch with known examples from this dictionary. You decide. Accepted finds go through the Add page and become new examples; rejected ones show the next search what to ignore.</p>`;
+    return `<p class="lede">Find new examples of a component inside a bounding box. <code>scripts/search.py</code> downloads NAIP aerial imagery for the box (US only, public domain), a simple filter with no AI picks out pad-sized patches of bare ground, and an open vision model running on your own computer ranks each patch by how closely it resembles known examples from this dictionary. Claude can check the patches as well. You decide. Accepted finds go through the Add page and become new examples; rejected ones show the next search what to ignore.</p>`;
   }
 
   function renderArea(list, s) {
@@ -1155,14 +1155,19 @@
     const knownAt = {};
     s.known.forEach((k) => { if (k.found) knownAt[k.nearest_candidate] = k; });
     const answered = s.candidates.some((c) => c.answer && c.answer.predicted);
+    const ranked = !!s.rank;   // scored by search.py rank, a vision model run locally
     const isHit = (c) => c.answer && c.answer.predicted === s.target;
+    // "Likely": Claude's answer when there is one, otherwise the local model's top 20.
+    const isLikely = (c) => answered ? isHit(c) : ranked && !!c.local && c.local.rank <= 20;
+    const likelyLabel = answered ? "Claude says " + target.name.toLowerCase() : "top 20 by the local model";
     const rank = { high: 0, medium: 1, low: 2 };
     const order = (c) => !answered ? 0 : isHit(c) ? rank[c.answer.confidence] ?? 3
       : c.answer && c.answer.predicted === "unclear" ? 4 : c.answer && c.answer.predicted ? 6 : 5;
+    const localRank = (x) => x.c.local ? x.c.local.rank : s.candidates.length + x.i;
     const cands = s.candidates.map((c, i) => ({ c, i }))
-      .sort((a, b) => order(a.c) - order(b.c) || a.i - b.i).map((x) => x.c);
+      .sort((a, b) => order(a.c) - order(b.c) || localRank(a) - localRank(b)).map((x) => x.c);
     const filters = {
-      likely: { label: "Claude says " + target.name.toLowerCase(), test: isHit, hide: !answered },
+      likely: { label: likelyLabel[0].toUpperCase() + likelyLabel.slice(1), test: isLikely, hide: !answered && !ranked },
       all: { label: "All", test: () => true },
       todo: { label: "Not reviewed", test: (c, l) => !decisionOf(c, l) },
       accepted: { label: "Accepted", test: (c, l) => decisionOf(c, l) === "accepted" },
@@ -1170,7 +1175,7 @@
       unsure: { label: "Unsure", test: (c, l) => decisionOf(c, l) === "unsure" },
       known: { label: "At a known example", test: (c) => !!knownAt[c.id] },
     };
-    let show = answered ? "likely" : "all";
+    let show = answered || ranked ? "likely" : "all";
     let limit = 60;
     const m0 = s.summary;
     const stat = (value, label, sub) => `<div class="id-stat"><strong>${value}</strong><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
@@ -1181,17 +1186,18 @@
       ${areaIntro()}
       <div class="id-run">
         <label>Search <select id="area-pick">${list.map((x) => `<option value="${esc(x.name)}" ${x.name === s.name ? "selected" : ""}>${esc(x.title)} · ${esc(when(x.created))}</option>`).join("")}</select></label>
-        <span class="muted">Looking for <a href="#/type/${esc(s.target)}">${esc(target.name)}</a> · ${s.area_km2} km² · NAIP ${esc(s.naip_date)}${s.check ? ` · checked by ${esc(s.check.model)}, about $${s.check.cost_usd.toFixed(2)}` : " · not yet checked by Claude"}</span>
+        <span class="muted">Looking for <a href="#/type/${esc(s.target)}">${esc(target.name)}</a> · ${s.area_km2} km² · NAIP ${esc(s.naip_date)}${ranked ? ` · ranked by ${esc(s.rank.model.split("/").pop())} on ${esc(when(s.rank.ranked))}, against ${plural(s.rank.references.length, "example")} and ${plural(s.rank.negatives.length, "rejection")}` : ""}${s.check ? ` · checked by ${esc(s.check.model)}, about $${s.check.cost_usd.toFixed(2)}` : " · not yet checked by Claude"}</span>
       </div>
       <div class="id-stats">
         ${stat(m0.candidates, "candidates", "bare patches found by the filter")}
         ${answered ? stat(m0.target_hits, "Claude says " + esc(target.name.toLowerCase()), `${m0.target_hits_high} with high confidence`)
           : stat("–", "not checked yet", "run <code>search.py check</code>")}
         ${stat(`${m0.known_found_by_prefilter}/${m0.known_target}`, "known examples caught", `by the filter${answered ? `; ${m0.known_confirmed_by_claude} confirmed by Claude` : ""}`)}
+        ${ranked ? stat(m0.known_local_ranks && m0.known_local_ranks.length ? m0.known_local_ranks.join(", ") : "–", "local rank of the known ones", `of ${m0.candidates}; 1 = most like the examples`) : ""}
         <div class="id-stat" id="area-tally"></div>
       </div>
       <div id="areamap" class="worldmap area-map"></div>
-      <p class="map-caption">Dashed box: the search area. White rings: examples already in the dictionary. Dots: candidates (<span class="area-key hit"></span> Claude says ${esc(target.name.toLowerCase())}, <span class="area-key accepted"></span> accepted, <span class="area-key rejected"></span> rejected, <span class="area-key other"></span> other). Click a dot to see its card.</p>
+      <p class="map-caption">Dashed box: the search area. White rings: examples already in the dictionary. Dots: candidates (<span class="area-key hit"></span> ${esc(likelyLabel)}, <span class="area-key accepted"></span> accepted, <span class="area-key rejected"></span> rejected, <span class="area-key other"></span> other). Click a dot to see its card.</p>
       <div class="cat-toggles id-filters" id="area-filters"></div>
       <div class="area-actions">
         <button type="button" id="area-csv" class="primary">Download my decisions (CSV)</button>
@@ -1213,14 +1219,17 @@
       .bindTooltip(`<strong>${esc(k.title)}</strong><br>${esc(typeName(k.type))} (in the dictionary)`)
       .on("click", () => { location.hash = "#/example/" + k.id; }).addTo(m));
     const dots = L.featureGroup().addTo(m);
-    const colour = (c, l) => ({ accepted: "#2e9e5b", rejected: "#d64545", unsure: "#e0a100" })[decisionOf(c, l)] || (isHit(c) ? "#8b7fe8" : "#9aa0a6");
+    const colour = (c, l) => ({ accepted: "#2e9e5b", rejected: "#d64545", unsure: "#e0a100" })[decisionOf(c, l)] || (isLikely(c) ? "#8b7fe8" : "#9aa0a6");
+    // A reference: a dictionary example (linked) or a reviewed candidate ("search/c0012").
+    const refLink = (src) => src.includes("/") ? esc(src)
+      : `<a href="#/example/${encodeURIComponent(src)}">${esc((state.exById[src] || {}).title || src)}</a>`;
 
     function drawDots() {
       const l = local();
       dots.clearLayers();
       cands.forEach((c) => {
-        L.circleMarker([c.lat, c.lon], { radius: isHit(c) ? 6 : 4, color: "#000", weight: 0.5, fillColor: colour(c, l), fillOpacity: 0.95 })
-          .bindTooltip(`${esc(c.id)} · ${c.area_m2} m²${c.answer && c.answer.predicted ? "<br>Claude: " + esc(typeName(c.answer.predicted)) : ""}`)
+        L.circleMarker([c.lat, c.lon], { radius: isLikely(c) ? 6 : 4, color: "#000", weight: 0.5, fillColor: colour(c, l), fillOpacity: 0.95 })
+          .bindTooltip(`${esc(c.id)} · ${c.area_m2} m²${c.local ? " · local rank " + c.local.rank : ""}${c.answer && c.answer.predicted ? "<br>Claude: " + esc(typeName(c.answer.predicted)) : ""}`)
           .on("click", () => focusCard(c))
           .addTo(dots);
       });
@@ -1249,7 +1258,8 @@
         <div class="id-body">
           <div class="id-head"><strong>${esc(c.id)}</strong>${d ? `<span class="verdict ${d === "accepted" ? "ok" : d === "rejected" ? "miss" : "err"}">${d === "accepted" ? "✓ Accepted" : d === "rejected" ? "✗ Rejected" : "? Unsure"}</span>` : ""}</div>
           <dl class="meta">
-            <dt>Claude</dt><dd>${a.error ? esc(a.error) : a.predicted ? `<strong>${esc(typeName(a.predicted))}</strong> <span class="conf-badge ${conf}">${esc(a.confidence || "")}</span>` : `<span class="muted">Not checked yet</span>`}</dd>
+            ${c.local ? `<dt>Local</dt><dd><strong>#${c.local.rank}</strong> of ${s.candidates.length} · most like ${refLink(c.local.like)}${c.local.like_rejected ? `; marked down: looks more like rejected ${refLink(c.local.like_rejected)}` : ""}</dd>` : ""}
+            ${answered || a.error ? `<dt>Claude</dt><dd>${a.error ? esc(a.error) : a.predicted ? `<strong>${esc(typeName(a.predicted))}</strong> <span class="conf-badge ${conf}">${esc(a.confidence || "")}</span>` : `<span class="muted">Not checked yet</span>`}</dd>` : ""}
             ${a.alternatives && a.alternatives.length ? `<dt>Or</dt><dd>${a.alternatives.map((x) => esc(typeName(x))).join(", ")}</dd>` : ""}
             <dt>Patch</dt><dd>${c.area_m2.toLocaleString()} m² bare · ${Math.round(100 * c.vegetation_around)}% vegetation around</dd>
             ${k ? `<dt>Known</dt><dd><a href="#/example/${encodeURIComponent(k.id)}">${esc(k.title)}</a> (${k.distance_m} m away)</dd>` : ""}
@@ -1357,7 +1367,7 @@
         <li>Each <strong>type page</strong> explains what to look for and shows a live satellite map of an example. Each <strong>example page</strong> has a full interactive map, a scale bar and links to view the site in other tools.</li>
         <li><strong>Add</strong> lets anyone propose a new example: frame it on the map, fill in the details and submit it for review.</li>
         <li><strong>Identifier test</strong> shows how well Claude recognises coal mine components from this dictionary alone, on public-domain NAIP aerial imagery of known US examples.</li>
-        <li><strong>Area search</strong> looks for new examples of a component inside a bounding box on NAIP imagery. You accept or reject each find; accepted finds become new examples, and both kinds help the next search.</li>
+        <li><strong>Area search</strong> looks for new examples of a component inside a bounding box on NAIP imagery, ranked by a vision model that runs on your own computer. You accept or reject each find; accepted finds become new examples, and both kinds teach the next ranking.</li>
       </ul>
       <h2>Facilities and components</h2>
       <p>Most entries describe a whole facility, such as an underground coal mine. Some describe a <strong>component</strong> found inside a facility, such as a ventilation shaft or a methane flare. A component entry links to its parent facility, and a facility page lists its components. The coal mine components and their examples come from Global Energy Monitor's coal mine boundaries and methane sources research (version 1.0.1).</p>

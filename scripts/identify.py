@@ -353,6 +353,20 @@ def ask_claude(client, anthropic, system, schema, c, effort):
     return out
 
 
+NO_KEY = ("No Anthropic API key is set. In this terminal, run\n"
+          "  export ANTHROPIC_API_KEY=<your key>\n"
+          "(create a key at console.anthropic.com), then run this command again.")
+BAD_KEY = "The Anthropic API refused the key in ANTHROPIC_API_KEY. Check it, set it again, and rerun."
+
+
+def claude_client(anthropic):
+    """The API client; exits with a plain message, before any work, if no key or token is set."""
+    client = anthropic.Anthropic(max_retries=4)
+    if not (client.api_key or client.auth_token or getattr(client, "_token_cache", None)):
+        sys.exit(NO_KEY)
+    return client
+
+
 def git_commit():
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
@@ -399,7 +413,7 @@ def cmd_run(args):
         sys.exit("The anthropic package is missing. Install it with:\n"
                  "  python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements-identifier.txt\n"
                  "then run this script with .venv/bin/python.")
-    client = anthropic.Anthropic(max_retries=4)
+    client = claude_client(anthropic)
 
     run_id = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
     print("Run {}: {} locations, {} at effort {}.".format(run_id, len(cases), MODEL, args.effort))
@@ -427,7 +441,7 @@ def cmd_run(args):
                 results[case] = r
                 report(case, r)
     except anthropic.AuthenticationError:
-        sys.exit("No valid Anthropic API key. Set ANTHROPIC_API_KEY, or sign in with `ant auth login`.")
+        sys.exit(BAD_KEY)
     except KeyboardInterrupt:
         print("Stopped; saving the {} answers so far.".format(len(results)))
 

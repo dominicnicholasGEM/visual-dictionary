@@ -13,6 +13,11 @@
   "known_target": 5,
   "known_found_by_prefilter": 3,
   "known_confirmed_by_claude": null,
+  "known_local_ranks": [
+   2,
+   3,
+   4
+  ],
   "accepted": 0,
   "rejected": 0
  }

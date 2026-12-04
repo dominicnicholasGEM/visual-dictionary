@@ -67,10 +67,11 @@ scripts/
   ingest_issue.py    adds or edits rows from an approved GitHub issue
   import_cmm_dictionary.py  one-off import of GEM's coal mine methane sources dictionary (needs openpyxl)
   identify.py        the NAIP identifier test (see below; the run step needs the anthropic package)
-  search.py          area search: find candidates in a bounding box, check them with Claude, record reviews
+  search.py          area search: find candidates in a bounding box, rank them with a local model, check them with Claude, record reviews
+  local_model.py     the local vision model (DINOv2) that search.py rank uses (needs PyTorch)
 data/reviews/        review decisions from area searches, one CSV per search
 identifier/          the identifier test's locations (testset.json); its NAIP images are downloaded, not committed
-search/              area search NAIP blocks and images (downloaded, not committed)
+search/              area search NAIP blocks, images and local-model fingerprints (downloaded or computed, not committed)
 site/                the web app: index.html, config.js (settings), app.js, style.css;
                      data/identifier/ and identifier/chips/ hold the identifier test's results and small NAIP images;
                      data/search/ and search/ hold area search results and small NAIP close-ups
@@ -134,14 +135,16 @@ Find new examples of a component inside a bounding box, and build up the diction
 
 1. **You give an area and a type**, e.g. a box around a mine and `mine-ventilation-shaft`.
 2. **NAIP imagery** for the box is downloaded in 2 km blocks at 0.5 m per pixel, in true colour and in near-infrared. It's free, and public domain.
-3. **A pre-filter with no AI** finds pad-sized patches of bare ground: low NDVI (the near-infrared vegetation index), not dark, wider than a road, 250 to 25,000 m², and compact. Patches surrounded by vegetation are listed first. Known examples inside the box are used to check that the filter catches them.
-4. **Claude checks each candidate.** It sees the dictionary entries for the component types, reference close-ups of known examples taken from this dictionary (outside the box, with examples confirmed by a person first), close-ups of things that are not the target, including candidates rejected in earlier reviews, and the candidate's 200 m close-up and 1 km context view.
-5. **You review** each candidate on the site's **Area search** page: Accept, Reject or Unsure, with an optional note. Accept opens the Add page framed on the find, tagged `found by area search`, so it goes through the usual issue and approval workflow and becomes a new example.
-6. **Download your decisions** from the page and record them with `search.py review`. They're saved in `data/reviews/<name>.csv` and shown on the page for everyone. Rejected finds become "not this" references in the next check, and accepted finds become references once approved, so each round gives Claude more and better examples.
+3. **A pre-filter with no AI** finds pad-sized patches of bare ground: low NDVI (the near-infrared vegetation index), grey, not dark, wider than a road, 600 to 8,000 m², compact, and mostly surrounded by vegetation. Known examples inside the box are used to check that the filter catches them.
+4. **A vision model on your own computer ranks the candidates** (`search.py rank`, free, no API key). An open image model, DINOv2, turns the central 100 m of each close-up into a numeric fingerprint, averaged over its 8 rotations and flips. Each candidate is scored by how similar it is to its 3 most similar examples of the target type: the dictionary's examples outside the box, and finds accepted in earlier reviews. A candidate that looks more like a rejected find than like any example is marked down by the difference. Similarities are measured relative to the other candidates in the box, because they all share one photo flight, season and landscape; without this, a few rejected houses from the box pushed most candidates down, real shafts included. The known examples inside the box are left out of the references, so their ranks measure how well the ranking works. On the Leer box the 3 known shafts the filter catches ranked 2, 3 and 4 of 205, and 1, 2 and 4 with only the 5 Alabama shafts as references. The model runs in about a minute on an Apple Silicon Mac; on other computers it uses the CPU, more slowly.
+5. **Claude can check each candidate as well** (`search.py check`, needs an API key). It sees the dictionary entries for the component types, reference close-ups of known examples taken from this dictionary (outside the box, with examples confirmed by a person first), close-ups of things that are not the target, including candidates rejected in earlier reviews, and the candidate's 200 m close-up and 1 km context view.
+6. **You review** each candidate on the site's **Area search** page: Accept, Reject or Unsure, with an optional note. Accept opens the Add page framed on the find, tagged `found by area search`, so it goes through the usual issue and approval workflow and becomes a new example.
+7. **Download your decisions** from the page and record them with `search.py review`. They're saved in `data/reviews/<name>.csv` and shown on the page for everyone. Then run `rank` again: accepted finds become examples to match and rejected ones become lookalikes to mark down, so each round of review improves the ranking (and gives Claude better references). The local model itself isn't retrained; the examples it compares with are. Once there are a few hundred decisions, they could train a dedicated detector.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements-search.txt
+python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements-local.txt
 .venv/bin/python scripts/search.py find leer --bbox=-80.00,39.29,-79.91,39.345 --title "Leer mine, West Virginia"
+.venv/bin/python scripts/search.py rank leer              # local model, free; run again after each review
 .venv/bin/python scripts/search.py check leer --dry-run   # show the prompt and references; sends nothing
 export ANTHROPIC_API_KEY=...                              # an Anthropic API key
 .venv/bin/python scripts/search.py check leer --limit 10  # try ten candidates
@@ -149,7 +152,7 @@ export ANTHROPIC_API_KEY=...                              # an Anthropic API key
 .venv/bin/python scripts/search.py review leer ~/Downloads/leer-review.csv
 ```
 
-`find` needs no API key. A 50 km² box takes 40 NAIP downloads, which the slow USGS server takes several minutes to send; they're kept in `search/` (not committed), so running `find` again with other filter settings is quick. Running `find` again renumbers the candidates, and earlier decisions are matched to the new ones by location. `check` costs roughly $0.03 to $0.08 per candidate, with the reference images cached between requests. The search results, with 300 px close-ups, are saved in `site/data/search/` and `site/search/` and committed so the live site can show them.
+`find` and `rank` need no API key. `rank` downloads DINOv2 (about 350 MB, Apache-2.0) from Hugging Face the first time, and PyTorch is about 1 GB; `requirements-search.txt` alone is enough for `find`, `check` and `review`. A 50 km² box takes 40 NAIP downloads, which the slow USGS server takes several minutes to send; they're kept in `search/` (not committed), so running `find` again with other filter settings is quick. Running `find` again renumbers the candidates, and earlier decisions are matched to the new ones by location; run `rank` again afterwards. `check` costs roughly $0.03 to $0.08 per candidate, with the reference images cached between requests. The search results, with 300 px close-ups, are saved in `site/data/search/` and `site/search/` and committed so the live site can show them.
 
 ## Example data
 

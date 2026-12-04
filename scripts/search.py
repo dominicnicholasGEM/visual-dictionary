@@ -7,6 +7,11 @@
           candidate with a close-up and a context image. Known examples inside
           the box are checked against the candidates, to measure how many the
           pre-filter catches. Writes site/data/search/<name>.json.
+  rank    Score each candidate with an open vision model (DINOv2) running on
+          this computer: how closely its close-up resembles known examples of
+          the target type from the dictionary (outside the box) and accepted
+          finds, minus any resemblance to rejected ones. Free; needs PyTorch
+          (scripts/requirements-local.txt). Re-run after each review round.
   check   Ask Claude about each candidate. Claude sees the dictionary entries
           for the component types, close-ups of known examples of the target
           type from outside the box as references, and the candidate's two
@@ -23,6 +28,7 @@ examples, and later searches use them as references.
 
 Examples:
   .venv/bin/python scripts/search.py find leer --bbox=-80.00,39.29,-79.91,39.345
+  .venv/bin/python scripts/search.py rank leer
   .venv/bin/python scripts/search.py check leer --dry-run
   .venv/bin/python scripts/search.py check leer --limit 10
   .venv/bin/python scripts/search.py review leer ~/Downloads/leer-review.csv
@@ -371,6 +377,16 @@ def ref_chip(ex):
     return path
 
 
+def review_chip(r):
+    """NAIP close-up of a reviewed candidate: the search's own image if it's on this computer, else downloaded once."""
+    own = WORK / r["search"] / "chips" / (r["candidate"] + "_close.jpg")
+    if own.exists():
+        return own
+    path = REFS / "{}_{:.5f}_{:.5f}_close.jpg".format(r["search"], float(r["lat"]), float(r["lon"]))
+    idf.download(idf.chip_url(float(r["lat"]), float(r["lon"]), idf.CLOSE_M, idf.CLOSE_PX), path)
+    return path
+
+
 def references(target, bbox, n_pos, n_neg, names):
     """Reference close-ups: examples of the target type from the dictionary, outside the box, and
     things that are not the target: other component types and candidates a reviewer rejected.
@@ -412,11 +428,9 @@ def references(target, bbox, n_pos, n_neg, names):
     rejected = [r for r in read_reviews().values() if r["decision"] == "rejected"]
     refs_neg = []
     for r in rejected[: n_neg // 2]:
-        path = REFS / "{}_{:.5f}_{:.5f}_close.jpg".format(r["search"], float(r["lat"]), float(r["lon"]))
-        idf.download(idf.chip_url(float(r["lat"]), float(r["lon"]), idf.CLOSE_M, idf.CLOSE_PX), path)
         refs_neg.append({"label": "not a {}: rejected by a reviewer{}".format(
             names[target].lower(), " ({})".format(r["note"]) if r.get("note") else ""),
-            "path": path, "source": "{}/{}".format(r["search"], r["candidate"])})
+            "path": review_chip(r), "source": "{}/{}".format(r["search"], r["candidate"])})
     others = spread(sorted((r for r in catalog if r["infra_type"] in names and r["infra_type"] != target),
                            key=lambda r: (not confirmed(r), r["id"])), n_neg - len(refs_neg), lambda r: r["infra_type"])
     refs_neg += [{"label": names[r["infra_type"]], "path": ref_chip(r), "source": r["id"]} for r in others]
@@ -478,6 +492,12 @@ def cmd_check(args):
     schema = idf.answer_schema(type_ids)
     schema["properties"]["predicted_type"]["enum"] = type_ids + ["other", "none", "unclear"]
     system = check_prompt(types, search["target"])
+    if not args.dry_run:                      # check the key before downloading anything
+        try:
+            import anthropic
+        except ImportError:
+            sys.exit("The anthropic package is missing: .venv/bin/pip install -r scripts/requirements-search.txt")
+        client = idf.claude_client(anthropic)
     names = {t["type_id"]: t["name"] for t in types}
     print("Getting reference images (the first time, from NAIP: this can take a few minutes)...")
     pos, neg = references(search["target"], search["bbox"], args.refs, args.negatives, names)
@@ -503,12 +523,6 @@ def cmd_check(args):
         print("\nWould check {} candidates with {} at effort {}. Rough cost: ${:.2f}-{:.2f}.".format(
             len(todo), idf.MODEL, args.effort, len(todo) * 0.03, len(todo) * 0.08))
         return
-
-    try:
-        import anthropic
-    except ImportError:
-        sys.exit("The anthropic package is missing: .venv/bin/pip install -r scripts/requirements-identifier.txt")
-    client = anthropic.Anthropic(max_retries=4)
 
     def ask(c):
         content = refs + candidate_content(work, c, search["naip_date"])
@@ -551,7 +565,7 @@ def cmd_check(args):
                 if done % 10 == 0:
                     print("  {}/{}".format(done, len(todo)))
     except anthropic.AuthenticationError:
-        sys.exit("No valid Anthropic API key. Set ANTHROPIC_API_KEY, or sign in with `ant auth login`.")
+        sys.exit(idf.BAD_KEY)
 
     for c, out in results:
         a = out.get("answer") or {}
@@ -567,6 +581,78 @@ def cmd_check(args):
     }
     save(search)
     print_summary(search)
+
+
+# ---------- rank (local model, no API) ----------
+
+def cmd_rank(args):
+    """Score every candidate by how closely it resembles known examples, with an open vision model
+    running on this computer. Free, and quick once the imagery is downloaded."""
+    try:
+        import numpy as np
+        import torch, torchvision, transformers  # noqa: F401  (only to check they're installed)
+    except ImportError:
+        sys.exit("The local model needs PyTorch: .venv/bin/pip install -r scripts/requirements-local.txt")
+    import time
+    import local_model as lm
+
+    search = load(args.name)
+    work = WORK / search["name"]
+    cands = search["candidates"]
+    paths = [work / "chips" / (c["id"] + "_close.jpg") for c in cands]
+    missing = [c["id"] for c, p in zip(cands, paths) if not p.exists()]
+    if missing:
+        sys.exit("Missing images for {} candidates (e.g. {}). Run find again.".format(len(missing), missing[0]))
+    names = {t["type_id"]: t["name"] for t in idf.candidate_types(search["parent"])}
+
+    # Positives: dictionary examples of the target outside the box (the known ones inside it are held
+    # out, so they test the ranking), plus candidates accepted in any review. Negatives: rejected ones.
+    print("Getting reference images (the first time, from NAIP: this can take a few minutes)...")
+    pos, _ = references(search["target"], search["bbox"], 10 ** 6, 0, names)
+    pos = [{"path": r["path"], "source": r["source"]} for r in pos]
+    known = [(k["lat"], k["lon"]) for k in search["known"]]
+    near = lambda r, pts, m: any(idf.distance_m(float(r["lat"]), float(r["lon"]), a, b) <= m for a, b in pts)
+    taken = [(float(e["latitude"]), float(e["longitude"])) for e in idf.read_csv("catalog.csv")
+             if e["id"] in {p["source"] for p in pos}]
+    neg = []
+    for r in read_reviews().values():
+        if r["decision"] == "accepted" and not near(r, taken, 150) \
+                and not (r["search"] == search["name"] and near(r, known, FOUND_M)):
+            pos.append({"path": review_chip(r), "source": "{}/{}".format(r["search"], r["candidate"])})
+        elif r["decision"] == "rejected":
+            neg.append({"path": review_chip(r), "source": "{}/{}".format(r["search"], r["candidate"])})
+    if not pos:
+        sys.exit("No examples of {} to compare with.".format(search["target"]))
+
+    t0 = time.time()
+    embed = lm.Embedder(WORK / "_local" / (lm.MODEL.split("/")[-1] + ".npz"))
+    print("Fingerprinting {} reference images and {} candidates with {} on this computer...".format(
+        len(pos) + len(neg), len(cands), lm.MODEL))
+    P = embed([r["path"] for r in pos])
+    N = embed([r["path"] for r in neg]) if neg else None
+    X = embed(paths, progress=lambda n, total: print("  {}/{}".format(n, total)))
+    scores, best_pos, best_neg, penalty = lm.similarity_scores(X, P, N, k=args.k)
+    order = np.argsort(-scores)
+    for r, i in enumerate(order, 1):
+        cands[i]["local"] = {
+            "rank": r, "score": round(float(scores[i]), 4), "like": pos[best_pos[i]]["source"],
+            "like_rejected": neg[best_neg[i]]["source"] if penalty[i] > 0 else None,
+        }
+    search["rank"] = {
+        "ranked": now(), "model": lm.MODEL, "crop_m": round(idf.CLOSE_M * lm.CROP_FRACTION), "views": lm.VIEWS,
+        "k": args.k, "references": [r["source"] for r in pos], "negatives": [r["source"] for r in neg],
+        "seconds": round(time.time() - t0, 1), "git_commit": idf.git_commit(),
+    }
+    save(search)
+    print_summary(search)
+    known_at = {k["nearest_candidate"]: k["id"] for k in search["known"] if k["found"]}
+    print("\nTop {} by the local model:".format(args.show))
+    for i in order[: args.show]:
+        c = cands[i]
+        print("  {:>3}. {}  score {:.3f}  most like {}{}{}".format(
+            c["local"]["rank"], c["id"], c["local"]["score"], c["local"]["like"],
+            "  (known: {})".format(known_at[c["id"]]) if c["id"] in known_at else "",
+            "  (also like rejected {})".format(c["local"]["like_rejected"]) if c["local"]["like_rejected"] else ""))
 
 
 # ---------- review ----------
@@ -650,6 +736,8 @@ def summary(s):
         "target_hits_high": sum(1 for c in hits if c["answer"]["confidence"] == "high"),
         "known_target": len(known_t), "known_found_by_prefilter": sum(1 for k in known_t if k["found"]),
         "known_confirmed_by_claude": len(confirmed) if answered else None,
+        "known_local_ranks": sorted((by_id.get(k["nearest_candidate"]) or {}).get("local", {}).get("rank", 0)
+                                    for k in known_t if k["found"]) if s.get("rank") else None,
         "accepted": sum(1 for c in cands if (c.get("review") or {}).get("decision") == "accepted"),
         "rejected": sum(1 for c in cands if (c.get("review") or {}).get("decision") == "rejected"),
     }
@@ -681,6 +769,11 @@ def print_summary(s):
         print("Claude: {} checked; {} called {} ({} with high confidence). Known ones confirmed: {}/{}.".format(
             m["checked"], m["target_hits"], s["target"], m["target_hits_high"],
             m["known_confirmed_by_claude"], m["known_target"]))
+    if m.get("known_local_ranks") is not None:
+        r = s["rank"]
+        print("Local model ({}, {} references, {} rejected): known ones ranked {} of {}. Took {} s.".format(
+            r["model"], len(r["references"]), len(r["negatives"]),
+            ", ".join(str(x) for x in m["known_local_ranks"]) or "-", m["candidates"], r["seconds"]))
     if m["accepted"] or m["rejected"]:
         print("Review: {} accepted, {} rejected.".format(m["accepted"], m["rejected"]))
 
@@ -710,13 +803,17 @@ def main():
     c.add_argument("--recheck", action="store_true", help="ask again about candidates already answered")
     c.add_argument("--workers", type=int, default=4)
     c.add_argument("--dry-run", action="store_true")
+    k = sub.add_parser("rank", help="score candidates with a vision model on this computer (free, no API)")
+    k.add_argument("name")
+    k.add_argument("--k", type=int, default=3, help="compare with this many of the most similar examples")
+    k.add_argument("--show", type=int, default=20, help="print this many of the top candidates")
     r = sub.add_parser("review", help="record decisions from the CSV the Area search page downloads")
     r.add_argument("name")
     r.add_argument("csv", help="the downloaded review CSV")
     s = sub.add_parser("score", help="print a search's summary")
     s.add_argument("name")
     args = p.parse_args()
-    {"find": cmd_find, "check": cmd_check, "review": cmd_review, "score": cmd_score}[args.cmd](args)
+    {"find": cmd_find, "rank": cmd_rank, "check": cmd_check, "review": cmd_review, "score": cmd_score}[args.cmd](args)
 
 
 if __name__ == "__main__":
