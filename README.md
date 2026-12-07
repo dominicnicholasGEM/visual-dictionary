@@ -47,12 +47,24 @@ People without a GitHub account can use **Download CSV** and email the file to a
 
 ## Editing an example
 
+Editing is limited to admins for now: people with write access to this repository. (Later this could open up to registered users; `canEdit()` in `site/app.js` is the one place that decides.)
+
+**Signing in.** Create a read-only GitHub token at [github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new): a *fine-grained* token, *Public repositories* access, no permissions. Then open **Admin sign-in** in the site's footer and paste it. The site asks GitHub who you are and whether you have write access here, and shows your name in the header. The token can't change anything; it's kept in this browser only, and **Sign out** removes it.
+
 1. On the example's page, press **✎ Edit this example**. The same form opens with the example's details and map view filled in, plus its source ID, source date and coordinate precision.
 2. Change any fields or reframe the map, and say why in **Why the change?**.
 3. Press **Submit edit on GitHub**, then *Create*. The issue lists each changed field before and after, and is labelled `edit-example`.
-4. A maintainer adds the **`approved`** label. The same GitHub Action replaces that example's row in `data/catalog.csv` (its id stays the same), checks it, redeploys the site and closes the issue.
+4. Because an admin opened it, the GitHub Action applies it straight away: it replaces that example's row in `data/catalog.csv` (its id stays the same), checks it, commits it with the issue, editor and reason in the commit message, redeploys the site and closes the issue. An edit issue opened by anyone else isn't applied, even if someone adds `approved`: the workflow checks the author's access itself and comments to say so.
 
 To edit directly instead, change the row in `data/catalog.csv` and run `python3 scripts/build.py`.
+
+## Revision history
+
+Each example page has a **History** section listing every version of that example, newest first: when it was added or edited, by whom, why, and a before-and-after table of the fields that changed, with links to the commit and the issue. It's built by `scripts/build.py` from the git history of `data/catalog.csv`, so it covers changes made any way (through the site or by editing the CSV directly), and nothing extra is stored.
+
+To undo an erroneous edit, an admin presses **Restore this version** on an older version. That opens the Edit form filled with that version exactly, with the reason set to "Restore the version of …"; submitting it goes through the same steps as any edit. Nothing is ever deleted from the history: the restore becomes a new version on top, so it can be undone too.
+
+The publish workflow checks out the full git history for this (`fetch-depth: 0`). In a shallow clone `build.py` warns and the history shows only recent versions.
 
 ## How it's organised
 
@@ -63,8 +75,9 @@ data/
   taxonomy.csv       infrastructure types: the dictionary entries
   catalog.csv        example locations: one row per example
 scripts/
-  build.py           validates the CSVs and writes site/data/catalog.json (standard library only)
-  ingest_issue.py    adds or edits rows from an approved GitHub issue
+  build.py           validates the CSVs and writes site/data/catalog.json and each example's
+                     history (site/data/history/, from git log) (standard library only)
+  ingest_issue.py    adds or edits rows from an approved or admin GitHub issue, and writes the commit message
   import_cmm_dictionary.py  one-off import of GEM's coal mine methane sources dictionary (needs openpyxl)
   identify.py        the NAIP identifier test (see below; the run step needs the anthropic package)
   search.py          area search: find candidates in a bounding box, rank them with a local model, check them with Claude, record reviews
@@ -77,7 +90,7 @@ site/                the web app: index.html, config.js (settings), app.js, styl
                      data/search/ and search/ hold area search results and small NAIP close-ups
 .github/workflows/
   pages.yml          checks the data and publishes the site on every push to main
-  add-example.yml    applies approved "new" and "edit" example issues
+  add-example.yml    applies approved "new" example issues, and "edit" issues opened by admins
 ```
 
 ## Quick start

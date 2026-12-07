@@ -30,6 +30,7 @@ The workflow, in order:
 - The identifier should be a script calling the Claude API, not a chat, so runs are repeatable and versioned.
 - Candidates are ranked first by an open vision model run locally (free, and it learns from review decisions by comparing against them); Claude checks the top of the list when an API key is available.
 - Uncertainty is its own field (`confidence`), not wording inside a description.
+- Only admins (write access to the repository) can edit examples for now, signed in on the site with a read-only GitHub token; opening this to registered users is a later step. Every change is kept in git, and each example's History is read from it, so a bad edit is undone by restoring an earlier version as a new edit, never by rewriting history.
 
 ## Open questions
 

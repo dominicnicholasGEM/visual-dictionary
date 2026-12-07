@@ -1,13 +1,15 @@
 name: Add approved examples
 
 # When a maintainer adds the `approved` label to an issue created from the
-# app's "Add an example" page, append its rows to data/catalog.csv; for an
-# issue from an example's "Edit this example" button, replace that example's
-# row instead. Then add a CHANGELOG.md entry, check, commit, redeploy the site
-# and close the issue.
+# app's "Add an example" page, append its rows to data/catalog.csv.
+# Editing is limited to admins (write access or above): an issue from an
+# example's "Edit this example" button is applied as soon as an admin opens it,
+# replacing that example's row; an edit from anyone else isn't applied.
+# Then add a CHANGELOG.md entry, check, commit (with trailers saying who and
+# why, for the example's History section), redeploy the site and close the issue.
 on:
   issues:
-    types: [labeled]
+    types: [opened, labeled]
 
 permissions:
   contents: write
@@ -23,9 +25,30 @@ concurrency:
 
 jobs:
   ingest:
-    if: github.event.label.name == 'approved'
+    # Only open issues, so re-labelling a closed one can't apply it twice.
+    if: >-
+      github.event.issue.state == 'open' && (
+        (github.event.action == 'labeled' && github.event.label.name == 'approved') ||
+        (github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'edit-example') &&
+         contains(github.event.issue.body, '<!-- edit-example -->')))
     runs-on: ubuntu-latest
     steps:
+      # Edits are applied only for admins. Labels can only be set by people with access, but the
+      # author's role is checked here too, so an approved edit from anyone else is refused.
+      - name: Check the editor is an admin
+        id: who
+        if: contains(github.event.issue.body, '<!-- edit-example -->')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$AUTHOR/permission" --jq .permission 2>/dev/null || echo none)
+          echo "$AUTHOR has $perm access."
+          case "$perm" in
+            admin|maintain|write) ;;
+            *) echo "reason=not-admin" >> "$GITHUB_OUTPUT"; exit 1 ;;
+          esac
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
@@ -41,6 +64,10 @@ jobs:
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          APPROVER: ${{ github.event.sender.login }}
+          COMMIT_MSG_FILE: ${{ runner.temp }}/commit-msg.txt
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           git config user.name "github-actions[bot]"
@@ -55,7 +82,8 @@ jobs:
               echo "reason=validation" >> "$GITHUB_OUTPUT"; cat build.log; exit 1
             fi
             git add data/catalog.csv CHANGELOG.md
-            git commit -q -m "Update examples from #$ISSUE_NUMBER"
+            [ -s "$COMMIT_MSG_FILE" ] || echo "Update examples from #$ISSUE_NUMBER" > "$COMMIT_MSG_FILE"
+            git commit -q -F "$COMMIT_MSG_FILE"
             if git push -q origin "HEAD:$BRANCH"; then
               { echo "report<<EOF_REPORT"; cat ingest.log; echo "EOF_REPORT"; } >> "$GITHUB_OUTPUT"
               exit 0
@@ -85,11 +113,13 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-          REASON: ${{ steps.add.outputs.reason }}
+          REASON: ${{ steps.who.outputs.reason || steps.add.outputs.reason }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
             case "$REASON" in
+              not-admin)
+                echo "Editing examples is limited to admins for now (people with write access to this repository), so this edit wasn't applied." ;;
               submission)
                 echo "Couldn't read the submission. Please fix the CSV block in the issue, then remove and re-add the \`approved\` label."
                 echo; echo '```'; cat ingest.log; echo '```' ;;

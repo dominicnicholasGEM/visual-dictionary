@@ -2,6 +2,10 @@
 
 Newest entries first.
 
+## 2026-12-07 · main
+Editing an example is now limited to admins (people with write access to the repository), who sign in on the new **Admin sign-in** page with a read-only GitHub token; others no longer see the Edit button, and the approval workflow refuses edits from anyone else. An admin's edit is applied as soon as they open the issue. Each example page also has a **History** section, built from the git history of `data/catalog.csv`, showing every version with who, when, why and what changed; an admin can **Restore** any older version, which goes through as a new edit so nothing is lost. Try it on `mine-shaft-other-0001`.
+- Files: `site/app.js`, `site/index.html`, `site/style.css`, `scripts/build.py`, `scripts/ingest_issue.py`, `.github/workflows/add-example.yml`, `.github/workflows/pages.yml`, `.gitignore`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`
+
 ## 2026-12-04 · main
 Added `search.py rank`, which ranks area search candidates with an open vision model (DINOv2) running on this computer: free, no API key. Each candidate is scored by how closely it resembles the dictionary's examples of the target type and accepted finds, and marked down if it looks more like a rejected find; re-running it after each review round is how the search learns. On the Leer box the three known shafts the filter catches now rank 2, 3 and 4 of 205 (they were 13, 31 and 32), and stay there after test rejections. The Area search page sorts by this rank, shows the top 20 on the map and each card's closest reference.
 - Files: `scripts/local_model.py`, `scripts/search.py`, `scripts/requirements-local.txt`, `site/data/search/`, `site/app.js`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`

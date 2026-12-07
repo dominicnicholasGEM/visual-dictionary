@@ -1,25 +1,36 @@
 #!/usr/bin/env python3
-"""Build the visual dictionary data file.
+"""Build the visual dictionary data files.
 
 Validates the CSVs in data/ and writes site/data/catalog.json, which the web
 app reads. No images are stored: every example is a location (lat, lon, zoom)
 that the app shows on live satellite basemaps.
 
+Also writes site/data/history/<example id>.json: every committed version of
+each example, read from the git history of data/catalog.csv, for the History
+section of example pages. Without git (or with a shallow clone) the history
+is skipped or incomplete, with a warning.
+
 Usage:
     python3 scripts/build.py
 
-Needs only the Python standard library (3.8+).
+Needs only the Python standard library (3.8+), and git for the history.
 """
 import csv
 import datetime
+import io
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT_JSON = ROOT / "site" / "data" / "catalog.json"
+HISTORY_DIR = ROOT / "site" / "data" / "history"
+CATALOG_PATH = "data/catalog.csv"
+# Trailers the approval workflow adds to its commit messages (scripts/ingest_issue.py).
+TRAILERS = {"Issue": "issue", "Requested-by": "requested_by", "Approved-by": "approved_by", "Reason": "reason"}
 
 STATUSES = {"published", "draft"}
 YES = {"yes", "y", "true", "1"}
@@ -193,6 +204,74 @@ def load_examples(type_ids, errors):
     return examples
 
 
+def git(*args):
+    return subprocess.run(["git", "-C", str(ROOT)] + list(args), capture_output=True, text=True,
+                          encoding="utf-8", check=True).stdout
+
+
+def commit_meta(sha, date, author, message):
+    lines = message.strip().splitlines()
+    meta = {"sha": sha, "date": date, "author": author, "summary": lines[0] if lines else ""}
+    for line in lines[1:]:
+        key, _, value = line.partition(": ")
+        if key in TRAILERS and value.strip():
+            meta[TRAILERS[key]] = value.strip()
+    return meta
+
+
+def catalog_history():
+    """Every committed version of each catalog row, oldest first: {id: [version, ...]}.
+
+    A version is a commit that created or changed the row. It records when, who and why (from
+    the commit's author and the trailers the approval workflow writes), the fields that changed,
+    and the whole row as it was then, so the site can show it and restore it."""
+    try:
+        if git("rev-parse", "--is-shallow-repository").strip() == "true":
+            print("Warning: this is a shallow git clone, so example history is incomplete (use fetch-depth: 0).")
+        log = git("log", "--reverse", "--format=%H%x1f%aI%x1f%an%x1f%B%x1e", "--", CATALOG_PATH)
+    except (OSError, subprocess.CalledProcessError):
+        print("Warning: no git history here, so example pages show no history.")
+        return {}
+    history, before = {}, {}
+    for entry in log.split("\x1e"):
+        entry = entry.strip("\n")
+        if not entry:
+            continue
+        sha, date, author, message = entry.split("\x1f", 3)
+        text = git("show", "{}:{}".format(sha, CATALOG_PATH)).lstrip("\ufeff")
+        rows = {}
+        for r in csv.DictReader(io.StringIO(text)):
+            row = {k.strip(): (v or "").strip() for k, v in r.items() if k}
+            if row.get("id"):
+                rows[row["id"]] = row
+        meta = commit_meta(sha, date, author, message)
+        for id_, row in rows.items():
+            old = before.get(id_)
+            if old is None:
+                version = dict(meta, kind="created", changes=[])
+            else:
+                changes = [[k, old.get(k, ""), v] for k, v in row.items() if old.get(k, "") != v]
+                if not changes:
+                    continue
+                version = dict(meta, kind="edited", changes=changes)
+            version["row"] = row
+            history.setdefault(id_, []).append(version)
+        before = rows
+    return history
+
+
+def write_history(example_ids):
+    history = catalog_history()
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    for old in HISTORY_DIR.glob("*.json"):
+        old.unlink()
+    for id_ in example_ids:
+        versions = history.get(id_, [])
+        with (HISTORY_DIR / (id_ + ".json")).open("w", encoding="utf-8") as f:
+            json.dump({"id": id_, "versions": versions}, f, ensure_ascii=False, separators=(",", ":"))
+    return sum(len(v) for k, v in history.items() if k in set(example_ids))
+
+
 def main():
     errors = Errors()
     trackers = load_trackers(errors)
@@ -237,6 +316,8 @@ def main():
     covered = sum(1 for t in types if t["count"])
     print("OK: {} categories, {} types ({} with examples), {} examples. Wrote {}".format(
         len(categories), len(types), covered, len(examples), OUT_JSON.relative_to(ROOT)))
+    versions = write_history([e["id"] for e in examples])
+    print("Wrote {} versions of {} examples to {}/".format(versions, len(examples), HISTORY_DIR.relative_to(ROOT)))
     return 0
 
 

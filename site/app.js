@@ -96,6 +96,59 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
   };
 
+  // ---------- admin sign-in ----------
+  // Editing examples is limited to admins: people with write access (or more) to REPO on GitHub.
+  // An admin signs in with a read-only GitHub token, which only tells the site who they are; the
+  // site asks GitHub for their role and shows the Edit and Restore buttons to admins. The approval
+  // workflow checks the same role before it applies an edit, so hiding the buttons isn't the only
+  // guard. Later, registered users could pass canEdit() too, with their edits waiting for approval.
+  const AUTH_KEY = "vd-auth";
+  const ADMIN_PERMISSIONS = ["admin", "maintain", "write"];
+  const auth = { login: "", role: "" };
+  const isAdmin = () => auth.role === "admin";
+  const canEdit = () => isAdmin();
+
+  function github(path, token) {
+    return fetch("https://api.github.com" + path, {
+      headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token },
+    }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)), () => Promise.reject("offline"));
+  }
+  // Who the token belongs to, and whether they're an admin of REPO.
+  function checkToken(token) {
+    return github("/user", token).then((u) => Promise.all([
+      github(`/repos/${REPO}/collaborators/${encodeURIComponent(u.login)}/permission`, token).then((p) => p.permission, () => ""),
+      github(`/repos/${REPO}`, token).then((r) => r.permissions || {}, () => ({})),
+    ]).then(([permission, p]) => ({
+      login: u.login,
+      role: ADMIN_PERMISSIONS.includes(permission) || p.admin || p.maintain || p.push ? "admin" : "",
+    })));
+  }
+  function savedAuth() { try { return JSON.parse(store.get(AUTH_KEY, "null")); } catch (e) { return null; } }
+  function setAuth(a) {
+    auth.login = (a && a.login) || "";
+    auth.role = (a && a.role) || "";
+    const badge = document.getElementById("auth-badge");
+    badge.hidden = !auth.login;
+    badge.textContent = auth.login + (isAdmin() ? " · admin" : "");
+    badge.title = "Signed in" + (isAdmin() ? " as an admin" : "") + ". Open to sign out.";
+    document.getElementById("auth-foot").textContent = auth.login ? "Signed in as " + auth.login : "Admin sign-in";
+  }
+  function signOut() {
+    try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem("vd-auth-checked"); } catch (e) { /* ignore */ }
+    setAuth(null);
+  }
+  // Check a saved token once per browser session, in case it expired or the role changed.
+  function recheckAuth() {
+    const a = savedAuth();
+    if (!a || !a.token) return;
+    try { if (sessionStorage.getItem("vd-auth-checked")) return; } catch (e) { /* check anyway */ }
+    checkToken(a.token).then((r) => {
+      store.set(AUTH_KEY, JSON.stringify(Object.assign(a, r)));
+      try { sessionStorage.setItem("vd-auth-checked", "1"); } catch (e) { /* ignore */ }
+      if (r.login !== auth.login || r.role !== auth.role) { setAuth(r); render(); }
+    }, (status) => { if (status === 401) { signOut(); render(); } });
+  }
+
   // Google needs a session token before any tile request. Tokens last about
   // two weeks, so they are kept in the browser and reused until they expire.
   function googleSession(name, body) {
@@ -506,15 +559,72 @@
             ${row("Tags", esc(ex.tags.join(", ")))}
             ${row("Contributor", esc(ex.contributor))}
           </dl>
-          <div class="links"><a class="edit-link" href="#/add?edit=${encodeURIComponent(ex.id)}">✎ Edit this example</a>${externalLinks(ex)}</div>
+          <div class="links">${canEdit() ? `<a class="edit-link" href="#/add?edit=${encodeURIComponent(ex.id)}">✎ Edit this example</a>` : ""}${externalLinks(ex)}</div>
           ${t.gem_trackers.length ? `<div class="trackers"><h3>Tracked by Global Energy Monitor</h3>${trackerLinks(t)}</div>` : ""}
         </div>
       </div>
       <div style="margin-top:24px">${cuesHTML(t, "How to recognise a " + t.name.toLowerCase())}</div>
-      ${others.length ? `<h2>More ${esc(t.name.toLowerCase())} examples</h2><div class="grid">${others.map(cardHTML).join("")}</div>` : ""}`;
+      ${others.length ? `<h2>More ${esc(t.name.toLowerCase())} examples</h2><div class="grid">${others.map(cardHTML).join("")}</div>` : ""}
+      <section id="history" class="history"><h2>History</h2><p class="hint">Loading…</p></section>`;
     bigMap(document.getElementById("bigmap"), ex, c.color);
     wireCopy();
     mountCovers();
+    loadHistory(ex);
+  }
+
+  // ---------- example history ----------
+  // site/data/history/<id>.json, built by scripts/build.py from the git history of
+  // data/catalog.csv: every saved version of an example, oldest first, with the whole row.
+  function fetchHistory(id) {
+    return fetch("data/history/" + encodeURIComponent(id) + ".json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+
+  function loadHistory(ex) {
+    const el = main.querySelector("#history");
+    fetchHistory(ex.id).then((h) => {
+      if (!el.isConnected) return;   // the visitor has moved on
+      if (!h || !h.versions.length) {
+        el.innerHTML = `<h2>History</h2><p class="hint">No saved versions found for this example.</p>`;
+        return;
+      }
+      el.innerHTML = historyHTML(ex, h.versions);
+    });
+  }
+
+  function historyHTML(ex, versions) {
+    const value = (v) => {
+      const s = String(v ?? "");
+      return s === "" ? `<span class="muted">blank</span>` : esc(s.length > 160 ? s.slice(0, 160) + "…" : s);
+    };
+    const field = (k) => esc(k.replace(/_/g, " "));
+    const items = versions.slice().reverse().map((v, i) => {
+      const current = i === 0;
+      const who = v.requested_by || v.author;
+      const by = v.approved_by && v.approved_by !== who ? `${esc(who)}, approved by ${esc(v.approved_by)}` : esc(who);
+      const issue = v.issue ? ` · <a href="${esc(v.issue)}" target="_blank" rel="noopener">issue #${esc(v.issue.split("/").pop())}</a>` : "";
+      const changes = v.kind === "created" ? "" : `
+        <table class="rev-changes"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>
+          ${v.changes.map(([k, a, b]) => `<tr><td>${field(k)}</td><td>${value(a)}</td><td>${value(b)}</td></tr>`).join("")}
+        </tbody></table>`;
+      const fields = CSV_COLUMNS.filter((k) => (v.row[k] || "") !== "")
+        .map((k) => `<dt>${field(k)}</dt><dd>${value(v.row[k])}</dd>`).join("");
+      return `<li class="rev${current ? " current" : ""}">
+        <div class="rev-head"><strong>${v.kind === "created" ? "Added" : "Edited"}</strong> ${esc(v.date.slice(0, 10))} by ${by}${current ? ` <span class="rev-badge">current version</span>` : ""}</div>
+        <div class="rev-meta">${esc(v.summary)} · <a href="https://github.com/${esc(REPO)}/commit/${esc(v.sha)}" target="_blank" rel="noopener"><code>${esc(v.sha.slice(0, 7))}</code></a>${issue}</div>
+        ${v.reason ? `<p class="rev-reason">Why: ${esc(v.reason)}</p>` : ""}
+        ${changes}
+        <div class="rev-actions">
+          <details><summary>All fields in this version</summary><dl class="meta">${fields}</dl></details>
+          ${!current && canEdit() ? `<a class="button" href="#/add?edit=${encodeURIComponent(ex.id)}&rev=${esc(v.sha.slice(0, 12))}">Restore this version</a>` : ""}
+        </div>
+      </li>`;
+    }).join("");
+    return `<h2>History</h2>
+      <p class="hint">Every saved version of this example, newest first.${canEdit()
+        ? " To undo a change, restore the version before it: the edit form opens with that version's values, and saving it adds a new version, so nothing is lost."
+        : ""}</p>
+      <ol class="rev-list">${items}</ol>`;
   }
 
   function wireCopy() {
@@ -674,6 +784,14 @@
     const editId = params.get("edit") || "";
     const orig = editId ? state.exById[editId] : null;
     if (editId && !orig) return notFound();
+    if (orig && !canEdit()) {
+      main.innerHTML = `<div class="crumbs"><a href="#/example/${encodeURIComponent(orig.id)}">← Back to the example</a></div>
+        <h1>Edit an example</h1>
+        <p class="lede">Editing examples is limited to admins for now. If you're one, <a href="#/admin">sign in</a> first.</p>`;
+      return;
+    }
+    // Restoring an earlier version (#/add?edit=<id>&rev=<commit>): the form is filled from that version.
+    const revId = orig ? (params.get("rev") || "").replace(/[^0-9a-f]/gi, "") : "";
     const preType = orig ? orig.type : params.get("type") || "";
     // From the Area search page: #/add?type=…&at=lat,lon&z=18&found=<search>/<candidate>&title=…
     const found = orig ? "" : (params.get("found") || "").replace(/[^a-z0-9/-]/gi, "");
@@ -687,7 +805,7 @@
       ${orig ? `
       <div class="crumbs"><a href="#/example/${encodeURIComponent(orig.id)}">← Back to the example</a></div>
       <h1>Edit an example</h1>
-      <p class="lede">Change the details or reframe the map, then submit. Only the fields you change are listed for review. A maintainer approves each edit before it appears. ID <code>${esc(orig.id)}</code> stays the same.</p>` : `
+      <p class="lede">Change the details or reframe the map, then submit. GitHub opens with the fields you changed; press <em>Create</em> there and the change is applied automatically, and shows here in a few minutes. Every version is kept in the example's history, so a change can be undone. ID <code>${esc(orig.id)}</code> stays the same.</p>` : `
       <h1>Add an example</h1>
       <p class="lede">Frame the site in the crosshair, choose its type, fill in the details, then submit it. A maintainer reviews each submission before it appears.</p>
       ${found ? `<p class="found-note">From area search <a href="#/area?s=${esc(found.split("/")[0])}">${esc(found)}</a>. Check the frame on this imagery, adjust the title, then submit it, or press <em>Add to my list</em> to send several finds together.</p>` : ""}`}
@@ -775,9 +893,14 @@
       source_id: orig.source_id, source_date: orig.source_date, imagery_date: orig.imagery_date,
       coordinates_precision: orig.coordinates_precision, confidence: orig.confidence,
     };
+    // The map position that keeps its exact recorded coordinates while the map isn't moved.
+    let pinned = orig ? { lat: orig.lat, lon: orig.lon, zoom: orig.zoom } : null;
+    function fill(r) {
+      Object.keys(origRow).forEach((k) => { const el = form.elements[k]; if (el && el.type !== "checkbox" && k in r) el.value = r[k] ?? ""; });
+      f("cover").checked = /^(yes|y|true|1)$/i.test(String(r.cover || ""));
+    }
     if (orig) {
-      Object.keys(origRow).forEach((k) => { const el = form.elements[k]; if (el && el.type !== "checkbox") el.value = origRow[k]; });
-      f("cover").checked = orig.cover;
+      fill(origRow);
       touched.add("country"); touched.add("region"); // keep the recorded country and region
     }
     form.addEventListener("input", (e) => { touched.add(e.target.name); update(); });
@@ -792,8 +915,8 @@
     function view() {
       const c = m.getCenter().wrap();
       // An unmoved edit keeps the example's recorded coordinates exactly.
-      if (orig && m.getZoom() === orig.zoom && Math.abs(c.lat - orig.lat) < 1e-6 && Math.abs(c.lng - orig.lon) < 1e-6)
-        return { lat: orig.lat, lon: orig.lon, zoom: orig.zoom };
+      if (pinned && m.getZoom() === pinned.zoom && Math.abs(c.lat - pinned.lat) < 1e-6 && Math.abs(c.lng - pinned.lon) < 1e-6)
+        return pinned;
       return { lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5), zoom: m.getZoom() };
     }
     const val = (name) => (f(name) ? f(name).value.trim() : "");
@@ -887,6 +1010,23 @@
         .catch(() => { msg.textContent = "Search is unavailable. Paste coordinates instead."; });
     });
 
+    if (revId) {
+      say("Loading the earlier version…", true);
+      fetchHistory(orig.id).then((h) => {
+        const v = h && h.versions.find((x) => x.sha.startsWith(revId));
+        if (!main.contains(form)) return;
+        if (!v) return say("Couldn't find that earlier version, so the form shows the current one.");
+        fill(v.row);
+        pinned = { lat: +v.row.latitude, lon: +v.row.longitude, zoom: +v.row.zoom || orig.zoom };
+        m.setView([pinned.lat, pinned.lon], pinned.zoom);
+        f("reason").value = `Restore the version of ${v.date.slice(0, 10)} (${v.sha.slice(0, 7)})`;
+        update();
+        const n = changes(row()).length;
+        say(n ? `Filled in with the version of ${v.date.slice(0, 10)}: ${plural(n, "field")} differ from the current version. Check them, then submit.`
+          : "That version is the same as the current one, so there's nothing to restore.", !!n);
+      });
+    }
+
     main.querySelector("#btn-copy").addEventListener("click", () => {
       const r = row();
       const p = problems(r);
@@ -936,7 +1076,7 @@
         diff.map(([k, a, b]) => `| ${k} | ${cell(a)} | ${cell(b)} |`).join("\n"),
         "",
         reason ? "**Why:** " + reason + "\n" : "",
-        "A maintainer reviews the change, then adds the `approved` label to update the catalog automatically.",
+        "Opened by an admin, so the approval workflow applies it automatically and adds it to the example's history.",
         "",
         "```csv",
         CSV_COLUMNS.join(","),
@@ -946,7 +1086,7 @@
       const title = `Edit example: ${origRow.title}`;
       const url = `https://github.com/${REPO}/issues/new?labels=edit-example&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
       window.open(url, "_blank", "noopener");
-      say(`GitHub opened in a new tab with ${plural(diff.length, "change")}. Check the issue and press “Create” to send it.`, true);
+      say(`GitHub opened in a new tab with ${plural(diff.length, "change")}. Press “Create” there: the change is applied automatically and shows here in a few minutes.`, true);
     }
 
     function openIssue(rows) {
@@ -1366,6 +1506,7 @@
         <li><strong>Map</strong> shows all examples on one world map.</li>
         <li>Each <strong>type page</strong> explains what to look for and shows a live satellite map of an example. Each <strong>example page</strong> has a full interactive map, a scale bar and links to view the site in other tools.</li>
         <li><strong>Add</strong> lets anyone propose a new example: frame it on the map, fill in the details and submit it for review.</li>
+        <li><strong>Editing</strong> an example is limited to admins for now (people with write access to the GitHub repository), who sign in from the link at the foot of each page. Each example page has a <strong>History</strong> of its saved versions, and an admin can restore any earlier one.</li>
         <li><strong>Identifier test</strong> shows how well Claude recognises coal mine components from this dictionary alone, on public-domain NAIP aerial imagery of known US examples.</li>
         <li><strong>Area search</strong> looks for new examples of a component inside a bounding box on NAIP imagery, ranked by a vision model that runs on your own computer. You accept or reject each find; accepted finds become new examples, and both kinds teach the next ranking.</li>
       </ul>
@@ -1378,6 +1519,48 @@
       <p>Example locations and facility names marked with a GEM ID come from <a href="https://globalenergymonitor.org" target="_blank" rel="noopener">Global Energy Monitor</a> trackers (CC BY 4.0). Place-name search and country auto-fill on the Add page use <a href="https://nominatim.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap Nominatim</a>.</p>
       <p class="entry-sub">Data built ${esc(d.generated)}.</p>
     </div>`;
+  }
+
+  function viewAdmin() {
+    const tokenUrl = "https://github.com/settings/personal-access-tokens/new";
+    main.innerHTML = `<div class="prose">
+      <h1>Admin sign-in</h1>
+      ${auth.login ? `
+        <p class="lede">Signed in as <strong>${esc(auth.login)}</strong>${isAdmin()
+          ? `, an admin of <code>${esc(REPO)}</code>. You can edit examples, and restore earlier versions from an example's History.`
+          : `. That account doesn't have write access to <code>${esc(REPO)}</code>, so editing stays off.`}</p>
+        <p><button type="button" id="signout">Sign out</button></p>` : `
+        <p class="lede">Editing examples is limited to admins: people with write access to the GitHub repository <code>${esc(REPO)}</code>. Sign in with a GitHub token so the site can check that.</p>
+        <ol>
+          <li><a href="${tokenUrl}" target="_blank" rel="noopener">Create a fine-grained token on GitHub ↗</a>. Name it, for example, <em>Visual dictionary sign-in</em>, and pick an expiry. Under <strong>Repository access</strong> choose <strong>Public repositories</strong>, and don't add any permissions: the token only needs to read.</li>
+          <li>Copy the token and paste it here.</li>
+        </ol>
+        <form id="signin" class="signin">
+          <label>GitHub token<input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+          <button type="submit" class="primary">Sign in</button>
+        </form>
+        <p id="signin-msg" class="hint"></p>
+        <p class="hint">The token lets the site see only your GitHub username and your role on this repository. It stays in this browser until you sign out, and is sent only to GitHub (api.github.com). Edits still go through GitHub: each one opens an issue that you create, and the approval workflow checks your role again before applying it.</p>`}
+    </div>`;
+    const out = main.querySelector("#signout");
+    if (out) out.addEventListener("click", () => { signOut(); viewAdmin(); });
+    const form = main.querySelector("#signin");
+    if (!form) return;
+    const msg = (text, warn) => { const el = main.querySelector("#signin-msg"); el.textContent = text; el.className = "hint" + (warn ? " warn" : ""); };
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const token = main.querySelector("#token").value.trim();
+      if (!token) return msg("Paste a token first.", true);
+      msg("Checking with GitHub…");
+      checkToken(token).then((r) => {
+        store.set(AUTH_KEY, JSON.stringify({ token, login: r.login, role: r.role }));
+        try { sessionStorage.setItem("vd-auth-checked", "1"); } catch (err) { /* ignore */ }
+        setAuth(r);
+        if (route().view === "admin") viewAdmin();
+      }, (status) => msg(status === 401
+        ? "GitHub didn't accept that token. Check you copied all of it and that it hasn't expired."
+        : "Couldn't check the token with GitHub (" + status + "). Try again in a moment.", true));
+    });
   }
 
   function notFound() {
@@ -1412,6 +1595,7 @@
       case "identifier": viewIdentifier(); break;
       case "area": viewArea(); break;
       case "about": viewAbout(); break;
+      case "admin": viewAdmin(); break;
       default: notFound();
     }
   }
@@ -1448,7 +1632,7 @@
   search.addEventListener("input", () => {
     state.query = search.value.trim();
     const v = route().view;
-    if (v === "type" || v === "example" || v === "about" || v === "add") location.hash = "#/";
+    if (v === "type" || v === "example" || v === "about" || v === "add" || v === "admin") location.hash = "#/";
     else render();
   });
 
@@ -1462,7 +1646,8 @@
       data.gem_trackers.forEach((t) => (state.trackerById[t.id] = t));
       document.getElementById("generated").textContent = "· Updated " + data.generated.slice(0, 10);
       lastHash = location.hash.split("#").slice(0, 2).join("#");
-      return initImagery().then(render);
+      setAuth(savedAuth());
+      return initImagery().then(render).then(recheckAuth);
     })
     .catch(() => {
       main.innerHTML = `<h1>No data yet</h1><p class="empty">Couldn't load <code>data/catalog.json</code>. Run <code>python3 scripts/build.py</code> and serve the <code>site/</code> folder.</p>`;

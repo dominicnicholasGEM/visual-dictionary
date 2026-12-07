@@ -13,6 +13,11 @@ Reads the issue body (env ISSUE_BODY) and takes the first ```csv block.
 Then adds an entry at the top of CHANGELOG.md (env ISSUE_NUMBER and BRANCH
 name the issue and branch). Prints a short Markdown report and writes it to
 $GITHUB_OUTPUT as `report`. Exits 1 if nothing could be changed.
+
+If env COMMIT_MSG_FILE is set, also writes the commit message there, with
+trailers that scripts/build.py reads for each example's History section:
+Issue (env ISSUE_URL), Requested-by (env ISSUE_AUTHOR), Approved-by
+(env APPROVER) and Reason (the edit form's "Why the change?" answer).
 """
 import csv
 import datetime
@@ -57,6 +62,23 @@ def add_changelog_entry(added, edit=False):
     CHANGELOG.write_text(text, encoding="utf-8")
 
 
+def write_commit_message(summary, body):
+    """The commit message: a summary line, then trailers saying where the change came from."""
+    path = os.environ.get("COMMIT_MSG_FILE")
+    if not path:
+        return
+    m = re.search(r"^\*\*Why:\*\*\s*(.+)$", body, re.M)
+    trailers = [
+        ("Issue", os.environ.get("ISSUE_URL", "")),
+        ("Requested-by", os.environ.get("ISSUE_AUTHOR", "")),
+        ("Approved-by", os.environ.get("APPROVER", "")),
+        ("Reason", " ".join(m.group(1).split()) if m else ""),
+    ]
+    lines = [summary, ""] + ["{}: {}".format(k, v.strip()) for k, v in trailers if v.strip()]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def output(report):
     print(report)
     path = os.environ.get("GITHUB_OUTPUT")
@@ -87,8 +109,13 @@ def main():
         output("Unknown columns in the submission: {}. Nothing was added.".format(", ".join(sorted(unknown))))
         return 1
 
+    number = os.environ.get("ISSUE_NUMBER", "").strip()
+    ref = " (#{})".format(number) if number else ""
     if EDIT_MARKER in body:
-        return apply_edits(incoming, columns, existing)
+        code = apply_edits(incoming, columns, existing)
+        if code == 0:
+            write_commit_message("Edit {}{}".format(", ".join(r["id"].strip() for r in incoming), ref), body)
+        return code
 
     added = []
     for r in incoming:
@@ -108,6 +135,8 @@ def main():
             w.writerow(row)
 
     add_changelog_entry(added)
+    write_commit_message("Add {}{}".format(
+        added[0]["id"] if len(added) == 1 else "{} examples".format(len(added)), ref), body)
 
     lines = ["Added {} example(s) to `data/catalog.csv`:".format(len(added))]
     lines += ["- `{}`: {} ({})".format(r["id"], r["title"], r["infra_type"]) for r in added]

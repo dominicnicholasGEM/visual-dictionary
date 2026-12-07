@@ -20,10 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the whole history: build.py reads it for each example's History section
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # Validates the CSVs and writes site/data/catalog.json (standard library only).
+      # Validates the CSVs and writes site/data/catalog.json and site/data/history/ (standard library and git).
       - name: Validate catalog and build data
         run: python scripts/build.py
       - uses: actions/upload-pages-artifact@v3
