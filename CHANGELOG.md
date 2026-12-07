@@ -3,6 +3,10 @@
 Newest entries first.
 
 ## 2026-12-07 · main
+Edited the dictionary entry for Access shaft (non-ventilation) DN1 from #2, committed automatically by the approval workflow.
+- Files: `data/taxonomy.csv`, `CHANGELOG.md`
+
+## 2026-12-07 · main
 Admins can now edit dictionary entries from the site, not just examples: **✎ Edit this entry** on a type page changes its name, definition, other names and "How to recognise" cues (one per line). It works like example editing: the issue (labelled `edit-type`) is applied as soon as an admin opens it, and each type page has a **History** with **Restore**. Also fixed "How to recognise a access shaft" to "an access shaft", and type names like LNG keep their capitals in headings.
 - Files: `site/app.js`, `site/style.css`, `scripts/build.py`, `scripts/ingest_issue.py`, `.github/workflows/add-example.yml`, `README.md`, `CHANGELOG.md`
 
