@@ -3,6 +3,10 @@
 Newest entries first.
 
 ## 2026-12-07 · main
+Edited the dictionary entry for Access shaft (non-ventilation) from #3, committed automatically by the approval workflow.
+- Files: `data/taxonomy.csv`, `CHANGELOG.md`
+
+## 2026-12-07 · main
 Edited the dictionary entry for Access shaft (non-ventilation) DN1 from #2, committed automatically by the approval workflow.
 - Files: `data/taxonomy.csv`, `CHANGELOG.md`
 
