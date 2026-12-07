@@ -57,6 +57,8 @@
   const CSV_COLUMNS = ["id", "title", "infra_type", "latitude", "longitude", "zoom", "country", "region",
     "facility_name", "gem_id", "reference_url", "description", "cover", "contributor", "tags", "status",
     "source_id", "source_date", "imagery_date", "coordinates_precision", "confidence"];
+  // Column order of data/taxonomy.csv (used by the #/edit-type page).
+  const TYPE_COLUMNS = ["type_id", "name", "category", "gem_trackers", "also_called", "description", "visual_cues", "parent_type"];
 
   const state = {
     data: null,
@@ -91,13 +93,20 @@
     String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/ł/g, "l").replace(/ø/g, "o").replace(/đ/g, "d").replace(/ß/g, "ss").replace(/æ/g, "ae");
   const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+  // A type name inside a sentence: lowercased, except acronyms (LNG, FSRU…), with "a" or "an".
+  const typeLabel = (name) => (/^[A-Z]{2}/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
+  const withArticle = (name) => {
+    const s = typeLabel(name);
+    const an = /^[A-Z]{2}/.test(s) ? /^[AEFHILMNORSX]/.test(s) : /^[aeiou]/i.test(s);
+    return (an ? "an " : "a ") + s;
+  };
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
   };
 
   // ---------- admin sign-in ----------
-  // Editing examples is limited to admins: people with write access (or more) to REPO on GitHub.
+  // Editing is limited to admins: people with write access (or more) to REPO on GitHub.
   // An admin signs in with a read-only GitHub token, which only tells the site who they are; the
   // site asks GitHub for their role and shows the Edit and Restore buttons to admins. The approval
   // workflow checks the same role before it applies an edit, so hiding the buttons isn't the only
@@ -518,6 +527,7 @@
           ${t.also_called.length ? `<p class="entry-sub">Also called: ${esc(t.also_called.join(", "))}</p>` : ""}
           ${cuesHTML(t)}
           ${t.gem_trackers.length ? `<div class="trackers"><h3>Tracked by Global Energy Monitor</h3>${trackerLinks(t)}</div>` : ""}
+          ${canEdit() ? `<div class="links"><a class="edit-link" href="#/edit-type/${encodeURIComponent(t.id)}">✎ Edit this entry</a></div>` : ""}
         </div>
       </div>
       <h2>Examples (${examples.length}) <a class="add-link" href="#/add?type=${esc(t.id)}">+ Add an example</a></h2>
@@ -527,9 +537,11 @@
         <div class="type-tiles">${children.map((k) => `<a class="type-tile ${k.count ? "" : "empty-type"}" href="#/type/${esc(k.id)}">
             <div class="thumb">${coverHTML(k.cover ? state.exById[k.cover] : null, -1)}</div>
             <div class="label">${esc(k.name)}<small>${k.count ? plural(k.count, "example") : "Needs an example"}</small></div>
-          </a>`).join("")}</div>` : ""}`;
+          </a>`).join("")}</div>` : ""}
+      <section id="history" class="history"><h2>History</h2><p class="hint">Loading…</p></section>`;
     if (cover) bigMap(document.getElementById("bigmap"), cover, c.color);
     mountCovers();
+    loadHistory("type", t.id);
   }
 
   function viewExample(id) {
@@ -567,41 +579,48 @@
           ${t.gem_trackers.length ? `<div class="trackers"><h3>Tracked by Global Energy Monitor</h3>${trackerLinks(t)}</div>` : ""}
         </div>
       </div>
-      <div style="margin-top:24px">${cuesHTML(t, "How to recognise a " + t.name.toLowerCase())}</div>
-      ${others.length ? `<h2>More ${esc(t.name.toLowerCase())} examples</h2><div class="grid">${others.map(cardHTML).join("")}</div>` : ""}
+      <div style="margin-top:24px">${cuesHTML(t, "How to recognise " + withArticle(t.name))}</div>
+      ${others.length ? `<h2>More ${esc(typeLabel(t.name))} examples</h2><div class="grid">${others.map(cardHTML).join("")}</div>` : ""}
       <section id="history" class="history"><h2>History</h2><p class="hint">Loading…</p></section>`;
     bigMap(document.getElementById("bigmap"), ex, c.color);
     wireCopy();
     mountCovers();
-    loadHistory(ex);
+    loadHistory("example", ex.id);
   }
 
-  // ---------- example history ----------
-  // site/data/history/<id>.json, built by scripts/build.py from the git history of
-  // data/catalog.csv: every saved version of an example, oldest first, with the whole row.
-  function fetchHistory(id) {
-    return fetch("data/history/" + encodeURIComponent(id) + ".json", { cache: "no-cache" })
+  // ---------- history of examples and dictionary entries ----------
+  // site/data/history/<id>.json and history/types/<type id>.json, built by scripts/build.py from the
+  // git history of data/catalog.csv and data/taxonomy.csv: every saved version, oldest first, with the whole row.
+  const HISTORY = {
+    example: { folder: "data/history/", noun: "example", columns: CSV_COLUMNS,
+      restore: (id, sha) => `#/add?edit=${encodeURIComponent(id)}&rev=${sha}` },
+    type: { folder: "data/history/types/", noun: "entry", columns: TYPE_COLUMNS,
+      restore: (id, sha) => `#/edit-type/${encodeURIComponent(id)}?rev=${sha}` },
+  };
+  function fetchHistory(kind, id) {
+    return fetch(HISTORY[kind].folder + encodeURIComponent(id) + ".json", { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null);
   }
 
-  function loadHistory(ex) {
+  function loadHistory(kind, id) {
     const el = main.querySelector("#history");
-    fetchHistory(ex.id).then((h) => {
+    fetchHistory(kind, id).then((h) => {
       if (!el.isConnected) return;   // the visitor has moved on
       if (!h || !h.versions.length) {
-        el.innerHTML = `<h2>History</h2><p class="hint">No saved versions found for this example.</p>`;
+        el.innerHTML = `<h2>History</h2><p class="hint">No saved versions found for this ${HISTORY[kind].noun}.</p>`;
         return;
       }
-      el.innerHTML = historyHTML(ex, h.versions);
+      el.innerHTML = historyHTML(kind, id, h.versions);
     });
   }
 
-  function historyHTML(ex, versions) {
+  function historyHTML(kind, id, versions) {
+    const k = HISTORY[kind];
     const value = (v) => {
       const s = String(v ?? "");
-      return s === "" ? `<span class="muted">blank</span>` : esc(s.length > 160 ? s.slice(0, 160) + "…" : s);
+      return s === "" ? `<span class="muted">blank</span>` : esc(s.length > 400 ? s.slice(0, 400) + "…" : s);
     };
-    const field = (k) => esc(k.replace(/_/g, " "));
+    const field = (c) => esc(c.replace(/_/g, " "));
     const items = versions.slice().reverse().map((v, i) => {
       const current = i === 0;
       const who = v.requested_by || v.author;
@@ -609,10 +628,10 @@
       const issue = v.issue ? ` · <a href="${esc(v.issue)}" target="_blank" rel="noopener">issue #${esc(v.issue.split("/").pop())}</a>` : "";
       const changes = v.kind === "created" ? "" : `
         <table class="rev-changes"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>
-          ${v.changes.map(([k, a, b]) => `<tr><td>${field(k)}</td><td>${value(a)}</td><td>${value(b)}</td></tr>`).join("")}
+          ${v.changes.map(([c, a, b]) => `<tr><td>${field(c)}</td><td>${value(a)}</td><td>${value(b)}</td></tr>`).join("")}
         </tbody></table>`;
-      const fields = CSV_COLUMNS.filter((k) => (v.row[k] || "") !== "")
-        .map((k) => `<dt>${field(k)}</dt><dd>${value(v.row[k])}</dd>`).join("");
+      const fields = k.columns.filter((c) => (v.row[c] || "") !== "")
+        .map((c) => `<dt>${field(c)}</dt><dd>${value(v.row[c])}</dd>`).join("");
       return `<li class="rev${current ? " current" : ""}">
         <div class="rev-head"><strong>${v.kind === "created" ? "Added" : "Edited"}</strong> ${esc(v.date.slice(0, 10))} by ${by}${current ? ` <span class="rev-badge">current version</span>` : ""}</div>
         <div class="rev-meta">${esc(v.summary)} · <a href="https://github.com/${esc(REPO)}/commit/${esc(v.sha)}" target="_blank" rel="noopener"><code>${esc(v.sha.slice(0, 7))}</code></a>${issue}</div>
@@ -620,12 +639,12 @@
         ${changes}
         <div class="rev-actions">
           <details><summary>All fields in this version</summary><dl class="meta">${fields}</dl></details>
-          ${!current && canEdit() ? `<a class="button" href="#/add?edit=${encodeURIComponent(ex.id)}&rev=${esc(v.sha.slice(0, 12))}">Restore this version</a>` : ""}
+          ${!current && canEdit() ? `<a class="button" href="${k.restore(id, esc(v.sha.slice(0, 12)))}">Restore this version</a>` : ""}
         </div>
       </li>`;
     }).join("");
     return `<h2>History</h2>
-      <p class="hint">Every saved version of this example, newest first.${canEdit()
+      <p class="hint">Every saved version of this ${k.noun}, newest first.${canEdit()
         ? " To undo a change, restore the version before it: the edit form opens with that version's values, and saving it adds a new version, so nothing is lost."
         : ""}</p>
       <ol class="rev-list">${items}</ol>`;
@@ -1016,7 +1035,7 @@
 
     if (revId) {
       say("Loading the earlier version…", true);
-      fetchHistory(orig.id).then((h) => {
+      fetchHistory("example", orig.id).then((h) => {
         const v = h && h.versions.find((x) => x.sha.startsWith(revId));
         if (!main.contains(form)) return;
         if (!v) return say("Couldn't find that earlier version, so the form shows the current one.");
@@ -1026,7 +1045,7 @@
         f("reason").value = `Restore the version of ${v.date.slice(0, 10)} (${v.sha.slice(0, 7)})`;
         update();
         const n = changes(row()).length;
-        say(n ? `Filled in with the version of ${v.date.slice(0, 10)}: ${plural(n, "field")} differ from the current version. Check them, then submit.`
+        say(n ? `Filled in with the version of ${v.date.slice(0, 10)}: ${plural(n, "field")} ${n === 1 ? "differs" : "differ"} from the current version. Check them, then submit.`
           : "That version is the same as the current one, so there's nothing to restore.", !!n);
       });
     }
@@ -1510,7 +1529,7 @@
         <li><strong>Map</strong> shows all examples on one world map.</li>
         <li>Each <strong>type page</strong> explains what to look for and shows a live satellite map of an example. Each <strong>example page</strong> has a full interactive map, a scale bar and links to view the site in other tools.</li>
         <li><strong>Add</strong> lets anyone propose a new example: frame it on the map, fill in the details and submit it for review.</li>
-        <li><strong>Editing</strong> an example is limited to admins for now (people with write access to the GitHub repository), who sign in from the link at the foot of each page. Each example page has a <strong>History</strong> of its saved versions, and an admin can restore any earlier one.</li>
+        <li><strong>Editing</strong> an example or a dictionary entry is limited to admins for now (people with write access to the GitHub repository), who sign in from the link at the foot of each page. Each example and entry page has a <strong>History</strong> of its saved versions, and an admin can restore any earlier one.</li>
         <li><strong>Identifier test</strong> shows how well Claude recognises coal mine components from this dictionary alone, on public-domain NAIP aerial imagery of known US examples.</li>
         <li><strong>Area search</strong> looks for new examples of a component inside a bounding box on NAIP imagery, ranked by a vision model that runs on your own computer. You accept or reject each find; accepted finds become new examples, and both kinds teach the next ranking.</li>
       </ul>
@@ -1525,16 +1544,125 @@
     </div>`;
   }
 
+  // ---------- edit a dictionary entry (#/edit-type/<id>, admins only) ----------
+  // Name, description, other names and visual cues. Submitting opens a GitHub issue labelled
+  // edit-type with the whole taxonomy.csv row; the workflow applies it when an admin opens it.
+  // #/edit-type/<id>?rev=<commit> fills the form from that earlier version, to restore it.
+  function viewEditType(id) {
+    const t = state.typeById[id];
+    if (!t) return notFound();
+    const back = `<div class="crumbs"><a href="#/type/${encodeURIComponent(t.id)}">← Back to the entry</a></div>`;
+    if (!canEdit()) {
+      main.innerHTML = `${back}<h1>Edit a dictionary entry</h1>
+        <p class="lede">Editing is limited to admins for now. If you're one, <a href="#/admin">sign in</a> first.</p>`;
+      return;
+    }
+    const params = new URLSearchParams(location.hash.split("?")[1] || "");
+    const revId = (params.get("rev") || "").replace(/[^0-9a-f]/gi, "");
+    const join = (a) => a.join("; ");
+    const current = { type_id: t.id, name: t.name, category: t.category, gem_trackers: join(t.gem_trackers),
+      also_called: join(t.also_called), description: t.description, visual_cues: join(t.visual_cues), parent_type: t.parent || "" };
+    let base = Object.assign({}, current);   // the row the form starts from: current, or a restored version
+    main.innerHTML = `${back}
+      <h1>Edit a dictionary entry</h1>
+      <p class="lede">Change the wording, then submit. GitHub opens with the fields you changed; press <em>Create</em> there and the change is applied automatically, and shows here in a few minutes. Every version is kept in the entry's history, so a change can be undone. ID <code>${esc(t.id)}</code> stays the same.</p>
+      <form id="typeform" class="add-form type-form" autocomplete="off">
+        <label>Name *<input name="name" required></label>
+        <label>Definition<textarea name="description" rows="3"></textarea></label>
+        <label>Also called<input name="also_called" placeholder="Other names, separated by semicolons"></label>
+        <label>How to recognise it<textarea name="visual_cues" rows="7" placeholder="One visual cue per line"></textarea>
+          <span class="hint">One cue per line. Each becomes a bullet under “How to recognise”.</span></label>
+        <label>Why the change?<textarea name="reason" rows="2" placeholder="e.g. Added cues from the 2024 site survey"></textarea></label>
+        <div class="add-actions"><button type="button" id="btn-submit" class="primary">Submit edit on GitHub</button></div>
+        <p id="type-msg" class="hint"></p>
+      </form>
+      <section id="type-changes"></section>`;
+    const form = main.querySelector("#typeform");
+    const f = (n) => form.elements[n];
+    const say = (msg, ok) => { const el = main.querySelector("#type-msg"); el.textContent = msg; el.className = "hint " + (ok ? "ok" : "warn"); };
+    const lines = (s) => s.split(/\n|;/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+    function fill(r) {
+      f("name").value = r.name || "";
+      f("description").value = r.description || "";
+      f("also_called").value = r.also_called || "";
+      f("visual_cues").value = lines(r.visual_cues || "").join("\n");
+    }
+    function row() {
+      return Object.assign({}, base, {
+        name: f("name").value.replace(/\s+/g, " ").trim(),
+        description: f("description").value.replace(/\s+/g, " ").trim(),
+        also_called: lines(f("also_called").value).join("; "),
+        visual_cues: lines(f("visual_cues").value).join("; "),
+      });
+    }
+    const changes = (r) => TYPE_COLUMNS.filter((c) => String(current[c] ?? "") !== String(r[c] ?? "")).map((c) => [c, current[c], r[c]]);
+    function preview() {
+      const diff = changes(row());
+      main.querySelector("#type-changes").innerHTML = diff.length ? `<h2>Changes</h2>
+        <table class="rev-changes"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>
+        ${diff.map(([c, a, b]) => `<tr><td>${esc(c.replace(/_/g, " "))}</td><td>${a ? esc(a) : '<span class="muted">blank</span>'}</td><td>${b ? esc(b) : '<span class="muted">blank</span>'}</td></tr>`).join("")}
+        </tbody></table>` : "";
+    }
+    fill(base);
+    form.addEventListener("input", preview);
+
+    if (revId) {
+      say("Loading the earlier version…", true);
+      fetchHistory("type", t.id).then((h) => {
+        const v = h && h.versions.find((x) => x.sha.startsWith(revId));
+        if (!main.contains(form)) return;
+        if (!v) return say("Couldn't find that earlier version, so the form shows the current one.");
+        base = Object.assign({}, current, v.row);
+        fill(base);
+        f("reason").value = `Restore the version of ${v.date.slice(0, 10)} (${v.sha.slice(0, 7)})`;
+        preview();
+        const n = changes(row()).length;
+        say(n ? `Filled in with the version of ${v.date.slice(0, 10)}: ${plural(n, "field")} ${n === 1 ? "differs" : "differ"} from the current version. Check them, then submit.`
+          : "That version is the same as the current one, so there's nothing to restore.", !!n);
+      });
+    }
+
+    main.querySelector("#btn-submit").addEventListener("click", () => {
+      const r = row();
+      if (!r.name) return say("Before submitting: add a name.");
+      const diff = changes(r);
+      if (!diff.length) return say("Nothing has changed yet. Edit a field first.");
+      const cell = (v) => (String(v ?? "") === "" ? "_(blank)_" : String(v).replace(/\|/g, "\\|").replace(/\s+/g, " "));
+      const reason = f("reason").value.replace(/\s+/g, " ").trim();
+      const body = [
+        "Submitted from the visual dictionary's **Edit this entry** button.",
+        "<!-- edit-type -->",
+        "",
+        `Dictionary entry \`${t.id}\`: **${t.name}**`,
+        "",
+        "| Field | Before | After |",
+        "|---|---|---|",
+        diff.map(([c, a, b]) => `| ${c} | ${cell(a)} | ${cell(b)} |`).join("\n"),
+        "",
+        reason ? "**Why:** " + reason + "\n" : "",
+        "Opened by an admin, so the approval workflow applies it automatically and adds it to the entry's history.",
+        "",
+        "```csv",
+        TYPE_COLUMNS.join(","),
+        TYPE_COLUMNS.map((c) => csvCell(r[c])).join(","),
+        "```",
+      ].join("\n");
+      const title = `Edit entry: ${t.name}`;
+      window.open(`https://github.com/${REPO}/issues/new?labels=edit-type&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, "_blank", "noopener");
+      say(`GitHub opened in a new tab with ${plural(diff.length, "change")}. Press “Create” there: the change is applied automatically and shows here in a few minutes.`, true);
+    });
+  }
+
   function viewAdmin() {
     const tokenUrl = "https://github.com/settings/personal-access-tokens/new";
     main.innerHTML = `<div class="prose">
       <h1>Admin sign-in</h1>
       ${auth.login ? `
         <p class="lede">Signed in as <strong>${esc(auth.login)}</strong>${isAdmin()
-          ? `, an admin of <code>${esc(REPO)}</code>. You can edit examples, and restore earlier versions from an example's History.`
+          ? `, an admin of <code>${esc(REPO)}</code>. You can edit examples and dictionary entries, and restore earlier versions from their History.`
           : `. That account doesn't have write access to <code>${esc(REPO)}</code>, so editing stays off.`}</p>
         <p><button type="button" id="signout">Sign out</button></p>` : `
-        <p class="lede">Editing examples is limited to admins: people with write access to the GitHub repository <code>${esc(REPO)}</code>. Sign in with a GitHub token so the site can check that.</p>
+        <p class="lede">Editing examples and dictionary entries is limited to admins: people with write access to the GitHub repository <code>${esc(REPO)}</code>. Sign in with a GitHub token so the site can check that.</p>
         <ol>
           <li><a href="${tokenUrl}" target="_blank" rel="noopener">Create a fine-grained token on GitHub ↗</a>. Name it, for example, <em>Visual dictionary sign-in</em>, and pick an expiry. Under <strong>Repository access</strong> choose <strong>Public repositories</strong>, and don't add any permissions: the token only needs to read.</li>
           <li>Copy the token and paste it here.</li>
@@ -1586,7 +1714,7 @@
     const r = route();
     document.querySelectorAll(".tabs a").forEach((a) => {
       const v = a.dataset.view;
-      a.classList.toggle("active", v === r.view || (v === "index" && r.view === "type") || (v === "browse" && r.view === "example"));
+      a.classList.toggle("active", v === r.view || (v === "index" && (r.view === "type" || r.view === "edit-type")) || (v === "browse" && r.view === "example"));
     });
     switch (r.view) {
       case "browse": viewBrowse(); break;
@@ -1594,6 +1722,7 @@
       case "categories": viewCategories(); break;
       case "map": viewMap(); break;
       case "type": viewType(r.id); break;
+      case "edit-type": viewEditType(r.id); break;
       case "example": viewExample(r.id); break;
       case "add": viewAdd(); break;
       case "identifier": viewIdentifier(); break;

@@ -33,7 +33,7 @@ The site follows each visitor's light or dark device setting. The **Dark / Light
 - **New example fields** in `data/catalog.csv`: `source_id` (the feature ID in the source dataset), `source_date`, `imagery_date`, `coordinates_precision` and `confidence`. Examples whose description says "possible" or similar are marked `uncertain` and show a badge.
 - **Not yet checked on Esri imagery.** The imported examples were identified on Google Earth Pro, sometimes on older imagery. They are tagged `needs imagery check` until someone confirms the feature is visible on the Esri imagery shown here. `imagery_date` is blank for the same reason.
 
-Before the **+ Add** page can submit to this repository, set `repo` in `site/config.js` and create the `new-example`, `edit-example` and `approved` labels.
+Before the **+ Add** page can submit to this repository, set `repo` in `site/config.js` and create the `new-example`, `edit-example`, `edit-type` and `approved` labels.
 
 ## Adding examples (no coding)
 
@@ -45,7 +45,7 @@ Before the **+ Add** page can submit to this repository, set `repo` in `site/con
 
 People without a GitHub account can use **Download CSV** and email the file to a maintainer.
 
-## Editing an example
+## Editing an example or a dictionary entry
 
 Editing is limited to admins for now: people with write access to this repository. (Later this could open up to registered users; `canEdit()` in `site/app.js` is the one place that decides.)
 
@@ -56,11 +56,13 @@ Editing is limited to admins for now: people with write access to this repositor
 3. Press **Submit edit on GitHub**, then *Create*. The issue lists each changed field before and after, and is labelled `edit-example`.
 4. Because an admin opened it, the GitHub Action applies it straight away: it replaces that example's row in `data/catalog.csv` (its id stays the same), checks it, commits it with the issue, editor and reason in the commit message, redeploys the site and closes the issue. An edit issue opened by anyone else isn't applied, even if someone adds `approved`: the workflow checks the author's access itself and comments to say so.
 
-To edit directly instead, change the row in `data/catalog.csv` and run `python3 scripts/build.py`.
+**Dictionary entries** (a type's name, definition, other names and the "How to recognise" cues) work the same way. On the type's page, press **✎ Edit this entry**; the cues are one per line. Submitting opens an issue labelled `edit-type`, and the workflow replaces that type's row in `data/taxonomy.csv`.
+
+To edit directly instead, change the row in `data/catalog.csv` or `data/taxonomy.csv` and run `python3 scripts/build.py`.
 
 ## Revision history
 
-Each example page has a **History** section listing every version of that example, newest first: when it was added or edited, by whom, why, and a before-and-after table of the fields that changed, with links to the commit and the issue. It's built by `scripts/build.py` from the git history of `data/catalog.csv`, so it covers changes made any way (through the site or by editing the CSV directly), and nothing extra is stored.
+Each example page and each type page has a **History** section listing every version of that example or entry, newest first: when it was added or edited, by whom, why, and a before-and-after table of the fields that changed, with links to the commit and the issue. It's built by `scripts/build.py` from the git history of `data/catalog.csv` and `data/taxonomy.csv`, so it covers changes made any way (through the site or by editing the CSV directly), and nothing extra is stored.
 
 To undo an erroneous edit, an admin presses **Restore this version** on an older version. That opens the Edit form filled with that version exactly, with the reason set to "Restore the version of …"; submitting it goes through the same steps as any edit. Nothing is ever deleted from the history: the restore becomes a new version on top, so it can be undone too.
 
@@ -76,7 +78,7 @@ data/
   catalog.csv        example locations: one row per example
 scripts/
   build.py           validates the CSVs and writes site/data/catalog.json and each example's
-                     history (site/data/history/, from git log) (standard library only)
+                     and type history (site/data/history/, from git log) (standard library only)
   ingest_issue.py    adds or edits rows from an approved or admin GitHub issue, and writes the commit message
   import_cmm_dictionary.py  one-off import of GEM's coal mine methane sources dictionary (needs openpyxl)
   identify.py        the NAIP identifier test (see below; the run step needs the anthropic package)
@@ -90,7 +92,7 @@ site/                the web app: index.html, config.js (settings), app.js, styl
                      data/search/ and search/ hold area search results and small NAIP close-ups
 .github/workflows/
   pages.yml          checks the data and publishes the site on every push to main
-  add-example.yml    applies approved "new" example issues, and "edit" issues opened by admins
+  add-example.yml    applies approved "new" example issues, and example and entry edits opened by admins
 ```
 
 ## Quick start

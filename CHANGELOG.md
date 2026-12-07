@@ -3,6 +3,10 @@
 Newest entries first.
 
 ## 2026-12-07 · main
+Admins can now edit dictionary entries from the site, not just examples: **✎ Edit this entry** on a type page changes its name, definition, other names and "How to recognise" cues (one per line). It works like example editing: the issue (labelled `edit-type`) is applied as soon as an admin opens it, and each type page has a **History** with **Restore**. Also fixed "How to recognise a access shaft" to "an access shaft", and type names like LNG keep their capitals in headings.
+- Files: `site/app.js`, `site/style.css`, `scripts/build.py`, `scripts/ingest_issue.py`, `.github/workflows/add-example.yml`, `README.md`, `CHANGELOG.md`
+
+## 2026-12-07 · main
 After a deploy, a browser could keep an older copy of the site's script or styles for up to 10 minutes and show a mix of old and new, which made the live site look different from a local copy. The publish workflow now tags the script and style links with the commit, the catalog is rechecked on every visit so edits show at once, and the new sign-in code no longer breaks on an older cached page.
 - Files: `.github/workflows/pages.yml`, `site/app.js`, `CHANGELOG.md`
 

@@ -3,8 +3,9 @@ name: Add approved examples
 # When a maintainer adds the `approved` label to an issue created from the
 # app's "Add an example" page, append its rows to data/catalog.csv.
 # Editing is limited to admins (write access or above): an issue from an
-# example's "Edit this example" button is applied as soon as an admin opens it,
-# replacing that example's row; an edit from anyone else isn't applied.
+# example's "Edit this example" button, or a dictionary entry's "Edit this
+# entry" button, is applied as soon as an admin opens it, replacing that row of
+# data/catalog.csv or data/taxonomy.csv; an edit from anyone else isn't applied.
 # Then add a CHANGELOG.md entry, check, commit (with trailers saying who and
 # why, for the example's History section), redeploy the site and close the issue.
 on:
@@ -30,14 +31,16 @@ jobs:
       github.event.issue.state == 'open' && (
         (github.event.action == 'labeled' && github.event.label.name == 'approved') ||
         (github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'edit-example') &&
-         contains(github.event.issue.body, '<!-- edit-example -->')))
+         contains(github.event.issue.body, '<!-- edit-example -->')) ||
+        (github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'edit-type') &&
+         contains(github.event.issue.body, '<!-- edit-type -->')))
     runs-on: ubuntu-latest
     steps:
       # Edits are applied only for admins. Labels can only be set by people with access, but the
       # author's role is checked here too, so an approved edit from anyone else is refused.
       - name: Check the editor is an admin
         id: who
-        if: contains(github.event.issue.body, '<!-- edit-example -->')
+        if: contains(github.event.issue.body, '<!-- edit-example -->') || contains(github.event.issue.body, '<!-- edit-type -->')
         env:
           GH_TOKEN: ${{ github.token }}
           AUTHOR: ${{ github.event.issue.user.login }}
@@ -81,7 +84,7 @@ jobs:
             if ! python scripts/build.py > build.log 2>&1; then
               echo "reason=validation" >> "$GITHUB_OUTPUT"; cat build.log; exit 1
             fi
-            git add data/catalog.csv CHANGELOG.md
+            git add data/catalog.csv data/taxonomy.csv CHANGELOG.md
             [ -s "$COMMIT_MSG_FILE" ] || echo "Update examples from #$ISSUE_NUMBER" > "$COMMIT_MSG_FILE"
             git commit -q -F "$COMMIT_MSG_FILE"
             if git push -q origin "HEAD:$BRANCH"; then
@@ -119,7 +122,7 @@ jobs:
           {
             case "$REASON" in
               not-admin)
-                echo "Editing examples is limited to admins for now (people with write access to this repository), so this edit wasn't applied." ;;
+                echo "Editing is limited to admins for now (people with write access to this repository), so this edit wasn't applied." ;;
               submission)
                 echo "Couldn't read the submission. Please fix the CSV block in the issue, then remove and re-add the \`approved\` label."
                 echo; echo '```'; cat ingest.log; echo '```' ;;

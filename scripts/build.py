@@ -5,10 +5,12 @@ Validates the CSVs in data/ and writes site/data/catalog.json, which the web
 app reads. No images are stored: every example is a location (lat, lon, zoom)
 that the app shows on live satellite basemaps.
 
-Also writes site/data/history/<example id>.json: every committed version of
-each example, read from the git history of data/catalog.csv, for the History
-section of example pages. Without git (or with a shallow clone) the history
-is skipped or incomplete, with a warning.
+Also writes site/data/history/<example id>.json and
+site/data/history/types/<type id>.json: every committed version of each
+example and dictionary entry, read from the git history of data/catalog.csv
+and data/taxonomy.csv, for the History section of example and type pages.
+Without git (or with a shallow clone) the history is skipped or incomplete,
+with a warning.
 
 Usage:
     python3 scripts/build.py
@@ -29,6 +31,7 @@ DATA = ROOT / "data"
 OUT_JSON = ROOT / "site" / "data" / "catalog.json"
 HISTORY_DIR = ROOT / "site" / "data" / "history"
 CATALOG_PATH = "data/catalog.csv"
+TAXONOMY_PATH = "data/taxonomy.csv"
 # Trailers the approval workflow adds to its commit messages (scripts/ingest_issue.py).
 TRAILERS = {"Issue": "issue", "Requested-by": "requested_by", "Approved-by": "approved_by", "Reason": "reason"}
 
@@ -219,18 +222,15 @@ def commit_meta(sha, date, author, message):
     return meta
 
 
-def catalog_history():
-    """Every committed version of each catalog row, oldest first: {id: [version, ...]}.
+def csv_history(path, key):
+    """Every committed version of each row of a CSV in git, oldest first: {row key: [version, ...]}.
 
     A version is a commit that created or changed the row. It records when, who and why (from
     the commit's author and the trailers the approval workflow writes), the fields that changed,
     and the whole row as it was then, so the site can show it and restore it."""
     try:
-        if git("rev-parse", "--is-shallow-repository").strip() == "true":
-            print("Warning: this is a shallow git clone, so example history is incomplete (use fetch-depth: 0).")
-        log = git("log", "--reverse", "--format=%H%x1f%aI%x1f%an%x1f%B%x1e", "--", CATALOG_PATH)
+        log = git("log", "--reverse", "--format=%H%x1f%aI%x1f%an%x1f%B%x1e", "--", path)
     except (OSError, subprocess.CalledProcessError):
-        print("Warning: no git history here, so example pages show no history.")
         return {}
     history, before = {}, {}
     for entry in log.split("\x1e"):
@@ -238,12 +238,15 @@ def catalog_history():
         if not entry:
             continue
         sha, date, author, message = entry.split("\x1f", 3)
-        text = git("show", "{}:{}".format(sha, CATALOG_PATH)).lstrip("\ufeff")
+        try:
+            text = git("show", "{}:{}".format(sha, path)).lstrip("\ufeff")
+        except subprocess.CalledProcessError:
+            text = ""   # the commit deleted the file
         rows = {}
         for r in csv.DictReader(io.StringIO(text)):
             row = {k.strip(): (v or "").strip() for k, v in r.items() if k}
-            if row.get("id"):
-                rows[row["id"]] = row
+            if row.get(key):
+                rows[row[key]] = row
         meta = commit_meta(sha, date, author, message)
         for id_, row in rows.items():
             old = before.get(id_)
@@ -260,16 +263,29 @@ def catalog_history():
     return history
 
 
-def write_history(example_ids):
-    history = catalog_history()
-    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
-    for old in HISTORY_DIR.glob("*.json"):
+def write_history(folder, history, ids):
+    """One JSON file per id in folder, replacing what was there. Returns the number of versions."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.json"):
         old.unlink()
-    for id_ in example_ids:
-        versions = history.get(id_, [])
-        with (HISTORY_DIR / (id_ + ".json")).open("w", encoding="utf-8") as f:
-            json.dump({"id": id_, "versions": versions}, f, ensure_ascii=False, separators=(",", ":"))
-    return sum(len(v) for k, v in history.items() if k in set(example_ids))
+    for id_ in ids:
+        with (folder / (id_ + ".json")).open("w", encoding="utf-8") as f:
+            json.dump({"id": id_, "versions": history.get(id_, [])}, f, ensure_ascii=False, separators=(",", ":"))
+    return sum(len(history.get(i, [])) for i in ids)
+
+
+def write_all_history(example_ids, type_ids):
+    try:
+        shallow = git("rev-parse", "--is-shallow-repository").strip() == "true"
+    except (OSError, subprocess.CalledProcessError):
+        print("Warning: no git history here, so example and type pages show no history.")
+        shallow = False
+    if shallow:
+        print("Warning: this is a shallow git clone, so the history is incomplete (use fetch-depth: 0).")
+    n_ex = write_history(HISTORY_DIR, csv_history(CATALOG_PATH, "id"), example_ids)
+    n_ty = write_history(HISTORY_DIR / "types", csv_history(TAXONOMY_PATH, "type_id"), type_ids)
+    print("Wrote {} versions of {} examples and {} versions of {} types to {}/".format(
+        n_ex, len(example_ids), n_ty, len(type_ids), HISTORY_DIR.relative_to(ROOT)))
 
 
 def main():
@@ -316,8 +332,7 @@ def main():
     covered = sum(1 for t in types if t["count"])
     print("OK: {} categories, {} types ({} with examples), {} examples. Wrote {}".format(
         len(categories), len(types), covered, len(examples), OUT_JSON.relative_to(ROOT)))
-    versions = write_history([e["id"] for e in examples])
-    print("Wrote {} versions of {} examples to {}/".format(versions, len(examples), HISTORY_DIR.relative_to(ROOT)))
+    write_all_history([e["id"] for e in examples], [t["id"] for t in types])
     return 0
 
 

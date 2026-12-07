@@ -413,3 +413,6 @@ h2 { font-size: 20px; margin: 28px 0 10px; }
 .rev-actions .meta { margin-top: 6px; }
 .rev-actions .button { font-size: 13px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; }
 .rev-actions .button:hover { background: var(--accent); color: #fff; }
+.type-form { max-width: 760px; }
+.type-form .hint { font-weight: 400; }
+#type-changes { max-width: 760px; }

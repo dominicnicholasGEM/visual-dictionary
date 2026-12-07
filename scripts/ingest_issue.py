@@ -10,6 +10,8 @@ Reads the issue body (env ISSUE_BODY) and takes the first ```csv block.
   already taken, and appends the rows.
 - Edits (the body contains EDIT_MARKER): replaces the row with the same id,
   in place. Fails if that id isn't in the catalog.
+- Dictionary entry edits (the body contains EDIT_TYPE_MARKER): replaces the
+  row with the same type_id in data/taxonomy.csv, in place.
 Then adds an entry at the top of CHANGELOG.md (env ISSUE_NUMBER and BRANCH
 name the issue and branch). Prints a short Markdown report and writes it to
 $GITHUB_OUTPUT as `report`. Exits 1 if nothing could be changed.
@@ -29,8 +31,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data" / "catalog.csv"
+TAXONOMY = ROOT / "data" / "taxonomy.csv"
 CHANGELOG = ROOT / "CHANGELOG.md"
 EDIT_MARKER = "<!-- edit-example -->"
+EDIT_TYPE_MARKER = "<!-- edit-type -->"
 
 
 def add_changelog_entry(added, edit=False):
@@ -56,6 +60,25 @@ def add_changelog_entry(added, edit=False):
         "{} {} from {}, committed automatically by the approval workflow.\n"
         "- Files: `data/catalog.csv`, `CHANGELOG.md`\n\n"
     ).format(today, branch, "Edited" if edit else "Added", names, source)
+    text = CHANGELOG.read_text(encoding="utf-8")
+    i = text.find("\n## ")
+    text = text + "\n" + entry if i == -1 else text[: i + 1] + entry + text[i + 1:]
+    CHANGELOG.write_text(text, encoding="utf-8")
+
+
+def add_type_changelog_entry(names):
+    """Insert an entry for edited dictionary entries at the top of CHANGELOG.md."""
+    if not CHANGELOG.exists():
+        return
+    number = os.environ.get("ISSUE_NUMBER", "").strip()
+    branch = os.environ.get("BRANCH", "").strip() or "main"
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    source = "#{}".format(number) if number else "an admin's edit"
+    entry = (
+        "## {} · {}\n"
+        "Edited the dictionary entry for {} from {}, committed automatically by the approval workflow.\n"
+        "- Files: `data/taxonomy.csv`, `CHANGELOG.md`\n\n"
+    ).format(today, branch, ", ".join(names), source)
     text = CHANGELOG.read_text(encoding="utf-8")
     i = text.find("\n## ")
     text = text + "\n" + entry if i == -1 else text[: i + 1] + entry + text[i + 1:]
@@ -94,6 +117,14 @@ def main():
         output("No ```csv block found in the issue, so nothing was added.")
         return 1
 
+    number = os.environ.get("ISSUE_NUMBER", "").strip()
+    ref = " (#{})".format(number) if number else ""
+    if EDIT_TYPE_MARKER in body:
+        code, ids = edit_types(m.group(1))
+        if code == 0:
+            write_commit_message("Edit entry {}{}".format(", ".join(ids), ref), body)
+        return code
+
     with CATALOG.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         columns = reader.fieldnames
@@ -109,8 +140,6 @@ def main():
         output("Unknown columns in the submission: {}. Nothing was added.".format(", ".join(sorted(unknown))))
         return 1
 
-    number = os.environ.get("ISSUE_NUMBER", "").strip()
-    ref = " (#{})".format(number) if number else ""
     if EDIT_MARKER in body:
         code = apply_edits(incoming, columns, existing)
         if code == 0:
@@ -142,6 +171,46 @@ def main():
     lines += ["- `{}`: {} ({})".format(r["id"], r["title"], r["infra_type"]) for r in added]
     output("\n".join(lines))
     return 0
+
+
+def edit_types(block):
+    """Replace rows of data/taxonomy.csv, matched by type_id, keeping their place in the file."""
+    with TAXONOMY.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        columns = reader.fieldnames
+        existing = list(reader)
+    incoming = list(csv.DictReader(io.StringIO(block.strip() + "\n")))
+    if not incoming:
+        output("The ```csv block has no rows, so nothing was changed.")
+        return 1, []
+    unknown = set(incoming[0].keys()) - set(columns)
+    if unknown:
+        output("Unknown columns in the submission: {}. Nothing was changed.".format(", ".join(sorted(unknown))))
+        return 1, []
+    index = {r["type_id"]: i for i, r in enumerate(existing)}
+    missing = [r.get("type_id") or "(no type_id)" for r in incoming if (r.get("type_id") or "").strip() not in index]
+    if missing:
+        output("These type_ids aren't in `data/taxonomy.csv`, so nothing was changed: {}.".format(", ".join(missing)))
+        return 1, []
+    lines, ids, names = [], [], []
+    for r in incoming:
+        i = index[r["type_id"].strip()]
+        before = existing[i]
+        # Columns the submission leaves out keep their current value.
+        row = {c: (r[c] if c in r else before.get(c)) or "" for c in columns}
+        row = {c: v.strip() for c, v in row.items()}
+        changed = [c for c in columns if (before.get(c) or "") != row[c]]
+        existing[i] = row
+        ids.append(row["type_id"])
+        names.append(row["name"])
+        lines.append("- `{}`: {} ({})".format(row["type_id"], row["name"], ", ".join(changed) if changed else "no changes"))
+    with TAXONOMY.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=columns, lineterminator="\n")
+        w.writeheader()
+        w.writerows(existing)
+    add_type_changelog_entry(names)
+    output("\n".join(["Edited {} dictionary entr{} in `data/taxonomy.csv`:".format(len(ids), "y" if len(ids) == 1 else "ies")] + lines))
+    return 0, ids
 
 
 def apply_edits(incoming, columns, existing):
