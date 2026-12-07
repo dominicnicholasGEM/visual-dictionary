@@ -3,6 +3,10 @@
 Newest entries first.
 
 ## 2026-12-07 · main
+After a deploy, a browser could keep an older copy of the site's script or styles for up to 10 minutes and show a mix of old and new, which made the live site look different from a local copy. The publish workflow now tags the script and style links with the commit, the catalog is rechecked on every visit so edits show at once, and the new sign-in code no longer breaks on an older cached page.
+- Files: `.github/workflows/pages.yml`, `site/app.js`, `CHANGELOG.md`
+
+## 2026-12-07 · main
 Editing an example is now limited to admins (people with write access to the repository), who sign in on the new **Admin sign-in** page with a read-only GitHub token; others no longer see the Edit button, and the approval workflow refuses edits from anyone else. An admin's edit is applied as soon as they open the issue. Each example page also has a **History** section, built from the git history of `data/catalog.csv`, showing every version with who, when, why and what changed; an admin can **Restore** any older version, which goes through as a new edit so nothing is lost. Try it on `mine-shaft-other-0001`.
 - Files: `site/app.js`, `site/index.html`, `site/style.css`, `scripts/build.py`, `scripts/ingest_issue.py`, `.github/workflows/add-example.yml`, `.github/workflows/pages.yml`, `.gitignore`, `README.md`, `docs/project-context.md`, `CHANGELOG.md`
 

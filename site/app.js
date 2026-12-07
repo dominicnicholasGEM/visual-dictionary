@@ -127,11 +127,15 @@
   function setAuth(a) {
     auth.login = (a && a.login) || "";
     auth.role = (a && a.role) || "";
+    // Both may be missing if the browser still has an older index.html cached.
     const badge = document.getElementById("auth-badge");
-    badge.hidden = !auth.login;
-    badge.textContent = auth.login + (isAdmin() ? " · admin" : "");
-    badge.title = "Signed in" + (isAdmin() ? " as an admin" : "") + ". Open to sign out.";
-    document.getElementById("auth-foot").textContent = auth.login ? "Signed in as " + auth.login : "Admin sign-in";
+    if (badge) {
+      badge.hidden = !auth.login;
+      badge.textContent = auth.login + (isAdmin() ? " · admin" : "");
+      badge.title = "Signed in" + (isAdmin() ? " as an admin" : "") + ". Open to sign out.";
+    }
+    const foot = document.getElementById("auth-foot");
+    if (foot) foot.textContent = auth.login ? "Signed in as " + auth.login : "Admin sign-in";
   }
   function signOut() {
     try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem("vd-auth-checked"); } catch (e) { /* ignore */ }
@@ -1636,7 +1640,7 @@
     else render();
   });
 
-  fetch("data/catalog.json")
+  fetch("data/catalog.json", { cache: "no-cache" })   // check for a newer copy, so edits show at once
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
       state.data = data;

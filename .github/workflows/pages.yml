@@ -28,6 +28,10 @@ jobs:
       # Validates the CSVs and writes site/data/catalog.json and site/data/history/ (standard library and git).
       - name: Validate catalog and build data
         run: python scripts/build.py
+      # Browsers keep the site's files for 10 minutes. Tag the script and style links with the
+      # commit, so a fresh page never runs with an older cached app.js or style.css, or the reverse.
+      - name: Tag asset links with the commit
+        run: sed -i -E 's/(href|src)="(style\.css|config\.js|app\.js)"/\1="\2?v='"${GITHUB_SHA::7}"'"/' site/index.html && grep -nE 'v=[0-9a-f]{7}' site/index.html
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
